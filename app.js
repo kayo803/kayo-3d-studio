@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.2.1';let swReg=null,updateReloading=false;
+const APP_VERSION='1.2.2';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -20,12 +20,14 @@ async function checkUpdate(manual){
       b.onclick=async()=>{try{localStorage.setItem('kayo3d-project',JSON.stringify(projectJSON()));}catch(_){}
         setUpdateBtn('⬇ Installiere… Neustart…',true);status('Daten gesichert. Update wird installiert, App startet neu…');
         const w=swReg&&(swReg.waiting||swReg.installing);
-        if(w)w.postMessage({type:'SKIP_WAITING'});else location.reload();};
+        if(w)w.postMessage({type:'SKIP_WAITING'});
+        else{try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('kayo3d-')).map(k=>caches.delete(k)));}}catch(_){}
+          const u=new URL(location.href);u.searchParams.set('v',(v&&v.version)||APP_VERSION);u.searchParams.set('t',Date.now());location.replace(u.toString());}};
     }else{setUpdateBtn('🔄 Update',false);if(manual)status('Du hast die neueste Version v'+APP_VERSION+'.');}
   }catch(e){setUpdateBtn('🔄 Update',false);if(manual)status('Update-Prüfung fehlgeschlagen (offline?). Daten bleiben erhalten.');}
 }
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;
     r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate(false);});});
     checkUpdate(false);
   }).catch(()=>{});
@@ -575,14 +577,25 @@ draw();
 (()=>{const b=document.getElementById('panelBtn');if(b)b.onclick=()=>{document.body.classList.toggle('panel-hidden');window.dispatchEvent(new Event('resize'));};
 document.querySelectorAll('aside h2').forEach(h=>{h.title='Ein-/ausklappen';h.onclick=()=>{const closed=h.classList.toggle('closed');let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display=closed?'none':'';n=n.nextElementSibling;}};});})();
 
-/* Schriftgröße A-/A+ v1.2.1: Auswahl lokal speichern, Projekt-Daten unberührt */
-(()=>{const steps=[0.85,0.95,1.05,1.15,1.3];let i=steps.indexOf(parseFloat(localStorage.getItem('kayo3d-ui-scale')));
- if(i<0)i=window.matchMedia('(min-width:700px)').matches?2:1;
- const apply=(save)=>{document.documentElement.style.fontSize=(16*steps[i])+'px';
-  try{localStorage.setItem('kayo3d-ui-scale',String(steps[i]));}catch(_){}
+/* Schriftgröße A-/A+ v1.2.2: sichtbar skalieren, Prozent zeigen, Auswahl speichern.
+   Fix: index.html lädt app.js/style.css mit ?v=1.2.2, damit alter SW-Cache
+   keine neue HTML-Seite mit alter app.js ohne A+-Handler mischen kann. */
+(()=>{const steps=[0.8,0.9,1,1.1,1.25,1.4,1.55];
+ const saved=parseFloat(localStorage.getItem('kayo3d-ui-scale'));
+ let i=steps.findIndex(x=>Math.abs(x-saved)<0.001);
+ if(i<0){ // alte v1.2.1-Werte (0.85/0.95/1.05/1.15/1.3) auf nächste Stufe abbilden
+   if(isFinite(saved)){i=steps.reduce((best,x,j)=>Math.abs(x-saved)<=Math.abs(steps[best]-saved)?j:best,0);}
+   else i=window.matchMedia('(min-width:700px)').matches?3:2;}
+ const minus=document.getElementById('fontMinusBtn'),plus=document.getElementById('fontPlusBtn'),badge=document.getElementById('fontScaleBadge');
+ const apply=(announce)=>{const scale=steps[i],pct=Math.round(scale*100);
+  document.documentElement.style.fontSize=(16*scale)+'px';
+  document.documentElement.style.setProperty('--kayo-ui-scale',String(scale));
+  if(badge)badge.textContent=pct+' %';
+  if(minus)minus.disabled=i<=0;
+  if(plus)plus.disabled=i>=steps.length-1;
+  try{localStorage.setItem('kayo3d-ui-scale',String(scale));}catch(_){}
   window.dispatchEvent(new Event('resize'));
-  if(save&&typeof status==='function')status('Schriftgröße '+Math.round(steps[i]*100)+' %');};
- const minus=document.getElementById('fontMinusBtn'),plus=document.getElementById('fontPlusBtn');
- if(minus)minus.onclick=()=>{i=Math.max(0,i-1);apply(true);};
- if(plus)plus.onclick=()=>{i=Math.min(steps.length-1,i+1);apply(true);};
+  if(announce&&typeof status==='function')status('Schriftgröße '+pct+' %'+(i>=steps.length-1?' (Maximum)':i<=0?' (Minimum)':''));};
+ if(minus)minus.addEventListener('click',()=>{if(i>0){i--;apply(true);}});
+ if(plus)plus.addEventListener('click',()=>{if(i<steps.length-1){i++;apply(true);}});
  apply(false);})();

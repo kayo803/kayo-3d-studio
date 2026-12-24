@@ -31,3 +31,7 @@ Schrift, Buttons, Slider und Panel größer. Oben A−/A+ für Schriftgröße, A
 
 ## Kompakt v1.2.0
 Kleine Buttons, Panel mit ☰ ein-/ausklappen, Abschnitte per Überschrift einklappen, mehr 3D-Fläche. Vollbild-Button bleibt.
+
+## A+ Fix v1.2.2
+- Ursache: alter Service-Worker-Cache konnte neue index.html mit alter app.js/style.css mischen, A+ ohne Handler.
+- Fix: app.js/style.css mit ?v=1.2.2, SW network-first fuer HTML/CSS/JS/version.json, A-/A+ mit Prozentanzeige 80-155 %, Auswahl gespeichert.

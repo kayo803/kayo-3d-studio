@@ -13,3 +13,4 @@
 - [x] Vollbild-Button v1.1.1
 - [x] Kompakt-UI wie Nomad + Vollbild v1.2.0
 - [x] Lesbare UI v1.2.1: größere Schrift/Buttons/Slider/Panel + A−/A+
+- [x] A+ Fix v1.2.2: Cache-Mischung behoben, Prozentanzeige, Updateweg robust

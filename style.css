@@ -69,3 +69,10 @@ body.embed main{height:auto}
   header strong{font-size:1rem}
   #hint{max-width:calc(100% - 1.3rem)}
 }
+
+/* A-/A+ Fix v1.2.2: Prozentanzeige, Panel skaliert mit, aber begrenzt */
+#fontScaleBadge{min-width:3.6rem;text-align:center;font-weight:700}
+#fontMinusBtn,#fontPlusBtn{font-weight:800;min-width:2.8rem}
+aside{width:min(20.5rem,46vw)}
+@media(max-width:820px){aside{width:auto}}
+@media(max-width:480px){#fontScaleBadge{min-width:3.2rem}aside{width:auto}}
