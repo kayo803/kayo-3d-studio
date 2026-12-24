@@ -57,3 +57,6 @@ weiterhin NICHT angeschlossen (Etappe 2, erst nach Kayhans Freigabe).
 - Bilder nur lokal im Browser (IndexedDB), kein Upload, keine großen Bilddateien im Repo.
 - Startbildschirm: Weiter machen (letztes Projekt mit Name/Datum), Neu (leer, keine Würfel/Kugel), Öffnen, Generator, Hintergrund-Test; 🏠 Start im Editor.
 - Letztes Projekt lokal per Autosave; große GLB-Texturen/Bytes können im Browser-Speicher fehlen, Original-GLB behalten.
+
+## v1.3.2 Parallax-Touch-Fix
+Hintergrund reagiert sichtbar auf 1-Finger-Ziehen, 2-Finger-Pinch und Mausrad, auch in leerer Szene mit Testhintergrund.

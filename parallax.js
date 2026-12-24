@@ -1,14 +1,25 @@
 'use strict';
-/* Kayo 3D Studio v1.3.1 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
+/* Kayo 3D Studio v1.3.2 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
    Bilder bleiben nur lokal im Browser (IndexedDB), nichts wird hochgeladen. */
 (function(root){
-  const FACTORS=[7,16,30]; // Hinten bewegt sich wenig, Vorne am stärksten
-  function calcOffsets(yaw,pitch,strength){
-    const s=Math.max(0,Math.min(1,Number(strength)||0));
+  const FACTORS=[10,24,44]; // Hinten bewegt sich wenig, Vorne am stärksten
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function calcOffsets(yaw,pitch,strength,pan,zoom){
+    const s=clamp(Number(strength)||0,0,1);
     const x=-Math.sin(Number(yaw)||0), y=((Number(pitch)||0)-0.35);
-    return FACTORS.map(f=>({x:x*f*s,y:y*f*0.55*s}));
+    const px=clamp(Number(pan&&pan.x)||0,-1,1), py=clamp(Number(pan&&pan.y)||0,-1,1);
+    const z=clamp(Number(zoom)||0,-1,1);
+    return FACTORS.map((f,i)=>({x:(x*f+px*f*1.6)*s,y:(y*f*0.55+py*f*0.9)*s,
+      scale:1+z*(0.05+i*0.07)*Math.max(s,0.35)}));
   }
-  const api={calcOffsets,FACTORS};
+  function gestureState(state,dx,dy,zoomDelta){
+    const st=state||{pan:{x:0,y:0},zoom:0};
+    st.pan.x=clamp(st.pan.x+(Number(dx)||0)/260,-1,1);
+    st.pan.y=clamp(st.pan.y+(Number(dy)||0)/340,-1,1);
+    st.zoom=clamp(st.zoom+(Number(zoomDelta)||0),-1,1);
+    return st;
+  }
+  const api={calcOffsets,gestureState,FACTORS};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.KayoParallax=api;
   if(typeof document==='undefined')return;
@@ -20,7 +31,9 @@
   try{enabled=localStorage.getItem('kayo3d-bg-on')!=='0';
       const v=parseFloat(localStorage.getItem('kayo3d-bg-strength'));
       if(isFinite(v))strength=Math.max(0,Math.min(1,v));}catch(_){}
-  const cur=FACTORS.map(()=>({x:0,y:0}));
+  const cur=FACTORS.map(()=>({x:0,y:0,scale:1}));
+  const gesture={pan:{x:0,y:0},zoom:0};
+  let lastYaw=0.6,lastPitch=0.35,raf=0;
   const urls={};
 
   /* IndexedDB: Bilder lokal speichern, damit sie nach Neustart da sind */
@@ -57,16 +70,25 @@
     const r=$('#bgStrength');if(r)r.value=Math.round(strength*100);
     const o=$('#bgStrengthOut');if(o)o.textContent=Math.round(strength*100)+' %';
   }
-  api.update=function(yaw,pitch){
-    if(!enabled)return;
-    const target=calcOffsets(yaw,pitch,strength);
+  function render(){
+    raf=0;if(!enabled)return;
+    const target=calcOffsets(lastYaw,lastPitch,strength,gesture.pan,gesture.zoom);
+    let moving=false;
     keys.forEach((key,i)=>{
-      cur[i].x+=(target[i].x-cur[i].x)*0.08;
-      cur[i].y+=(target[i].y-cur[i].y)*0.08;
+      cur[i].x+=(target[i].x-cur[i].x)*0.16;
+      cur[i].y+=(target[i].y-cur[i].y)*0.16;
+      cur[i].scale+=(target[i].scale-cur[i].scale)*0.16;
+      if(Math.abs(target[i].x-cur[i].x)>0.05||Math.abs(target[i].y-cur[i].y)>0.05||
+         Math.abs(target[i].scale-cur[i].scale)>0.001)moving=true;
       const el=$('#bgLayer-'+key);
-      if(el)el.style.transform='translate3d('+cur[i].x.toFixed(2)+'px,'+cur[i].y.toFixed(2)+'px,0)';
+      if(el)el.style.transform='translate3d('+cur[i].x.toFixed(2)+'px,'+cur[i].y.toFixed(2)+'px,0) scale('+cur[i].scale.toFixed(4)+')';
     });
-  };
+    if(moving&&root.requestAnimationFrame)raf=root.requestAnimationFrame(render);
+  }
+  function kick(){if(enabled&&!raf&&root.requestAnimationFrame)raf=root.requestAnimationFrame(render);else render();}
+  api.update=function(yaw,pitch){lastYaw=Number(yaw)||0;lastPitch=Number(pitch)||0;kick();};
+  api.gesture=function(dx,dy,zoomDelta){gestureState(gesture,dx,dy,zoomDelta);kick();return gesture;};
+  api.state=function(){return {pan:{x:gesture.pan.x,y:gesture.pan.y},zoom:gesture.zoom,cur:cur.map(o=>({x:o.x,y:o.y,scale:o.scale}))};};
 
   document.addEventListener('DOMContentLoaded',()=>{
     syncUi();
@@ -77,7 +99,7 @@
         if(!/^image\/(png|jpeg|webp)$/.test(f.type)){note('Bitte PNG, JPG oder WebP wählen.');return;}
         applyLayer(key,f,f.name);
         try{await idbSet(key,{blob:f,name:f.name});
-          note(labels[key]+' gespeichert (nur auf diesem Gerät). Modell drehen: Ebenen bewegen sich unterschiedlich.');
+          note(labels[key]+' gespeichert (nur auf diesem Gerät). Ziehen oder 2 Finger: Ebenen bewegen sich unterschiedlich.');
         }catch(_){note(labels[key]+' gesetzt, aber lokales Speichern ging nicht – nach Neustart bitte neu auswählen.');}
       });
       if(rm)rm.addEventListener('click',async()=>{
@@ -88,9 +110,9 @@
     const t=$('#bgToggle');
     if(t)t.addEventListener('change',()=>{enabled=t.checked;syncUi();
       try{localStorage.setItem('kayo3d-bg-on',enabled?'1':'0');}catch(_){}
-      note(enabled?'3D-Hintergrund an. Modell drehen und Ebenen ansehen.':'3D-Hintergrund aus.');});
+      note(enabled?'3D-Hintergrund an. Ziehen oder 2 Finger bewegen die Ebenen.':'3D-Hintergrund aus.');if(enabled)kick();});
     const r=$('#bgStrength');
     if(r)r.addEventListener('input',()=>{strength=(parseFloat(r.value)||0)/100;syncUi();
-      try{localStorage.setItem('kayo3d-bg-strength',String(strength));}catch(_){}});
+      try{localStorage.setItem('kayo3d-bg-strength',String(strength));}catch(_){}kick();});
   });
 })(typeof window!=='undefined'?window:globalThis);

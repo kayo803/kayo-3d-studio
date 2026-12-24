@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.3.1';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.2';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -178,15 +178,22 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
 cv.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;
   const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
   if(pointers.size===1){const dx=e.clientX-prev[0],dy=e.clientY-prev[1];moved+=Math.abs(dx)+Math.abs(dy);
-    cam.yaw-=dx*.008;cam.pitch=Math.max(-1.4,Math.min(1.4,cam.pitch+dy*.008));}
+    cam.yaw-=dx*.008;cam.pitch=Math.max(-1.4,Math.min(1.4,cam.pitch+dy*.008));
+    if(window.KayoParallax)KayoParallax.gesture(dx,dy,0);}
   else if(pointers.size===2){const p=[...pointers.values()];
     const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
-    if(lastPinch)cam.dist=Math.max(2,Math.min(20,cam.dist*lastPinch/d));lastPinch=d;moved+=9;}});
+    const dx=e.clientX-prev[0],dy=e.clientY-prev[1];
+    let zoomDelta=0;
+    if(lastPinch&&d>0){cam.dist=Math.max(2,Math.min(20,cam.dist*lastPinch/d));
+      zoomDelta=Math.max(-.08,Math.min(.08,Math.log(d/lastPinch)*1.6));}
+    if(window.KayoParallax)KayoParallax.gesture(dx*.5,dy*.5,zoomDelta);
+    lastPinch=d;moved+=9;}});
 const endPointer=e=>{if(pointers.size===1&&moved<6)pick(e);
   pointers.delete(e.pointerId);if(pointers.size<2)lastPinch=0;};
 cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',endPointer);
 cv.addEventListener('wheel',e=>{e.preventDefault();
-  cam.dist=Math.max(2,Math.min(20,cam.dist*(e.deltaY>0?1.1:.9)));},{passive:false});
+  cam.dist=Math.max(2,Math.min(20,cam.dist*(e.deltaY>0?1.1:.9)));
+  if(window.KayoParallax)KayoParallax.gesture(0,0,e.deltaY>0?-.06:.06);},{passive:false});
 function pick(e){const r=cv.getBoundingClientRect();
   const nx=((e.clientX-r.left)/r.width)*2-1,ny=1-((e.clientY-r.top)/r.height)*2;
   const e0=eye(),fwd=norm(sub([0,0,0],e0)),right=norm(cross(fwd,[0,1,0])),up=cross(right,fwd);
@@ -620,7 +627,7 @@ $('#exportGlbBtn').onclick=()=>{try{download('kayo-3d-studio.glb',exportGLB(),'m
  catch(err){status('GLB-Fehler: '+err.message);}};
 
 /* ---------- Start ---------- */
-/* v1.3.1 Startbildschirm: leer starten, letztes Projekt erst auf Auswahl laden.
+/* v1.3.2 Startbildschirm: leer starten, letztes Projekt erst auf Auswahl laden.
    Keine Würfel/Kugel als Startobjekte. */
 if(new URLSearchParams(location.search).get('embed')==='1'||new URLSearchParams(location.search).get('start')==='0')startDone=true;
 refresh();
@@ -633,7 +640,7 @@ window.KayoStudio={
       if(saved){loadProject(JSON.parse(saved));status('Weiter geht es mit deinem letzten Projekt.');}
       else status('Kein letztes Projekt gespeichert.');}
     catch(_){status('Letztes Projekt konnte nicht geladen werden.');}},
-  newScene(){startDone=true;objects=[];sel=-1;refresh();status('Neue leere Szene. Objekt links hinzufügen oder Datei öffnen.');},
+  newScene(){startDone=true;objects=[];sel=-1;refresh();status('Neue leere Szene. Panel öffnen oder Datei öffnen. Ziehen/2 Finger bewegen den Hintergrund.');},
   openFile(){startDone=true;$('#openFile').click();},
   showGenerator(){startDone=true;showSection('genSection');status('Generator: Bild auswählen und Server-URL eintragen.');},
   showBackground(){startDone=true;showSection('bgSection');status('Hintergrund-Test: Modell drehen oder 3 Bilder wählen.');}

@@ -23,3 +23,4 @@
 - Echter TRELLIS-Test offen, bis Kayhan Gradio-Link gibt. Kein Auto-Start, keine Servermiete.
 - [x] v1.3.1 3D-Hintergrund Test: 3 Bilder Hinten/Mitte/Vorne, Parallax beim Drehen, Stärke/An-Aus, Farbverlauf-Test ohne Bilder, lokal gespeichert
 - [x] Startbildschirm v1.3.1: Weiter/Neu leer/Öffnen/Generator/Hintergrund, keine Start-Würfel/Kugel
+- [x] v1.3.2 Parallax-Touch-Fix: Ziehen/Pinch/Mausrad bewegen Ebenen auch leer

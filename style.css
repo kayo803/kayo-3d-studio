@@ -111,7 +111,7 @@ details{margin:.4rem 0}summary{cursor:pointer;padding:.3rem 0}
 input[type=text]{width:100%;padding:.65rem;font-size:1rem;border-radius:8px;border:1px solid #3a4c8f;background:#0b1020;color:#fff;margin-top:4px;box-sizing:border-box}
 #genRaw{word-break:break-all}
 
-/* v1.3.1 3D-Hintergrund Test: Ebenen hinter transparentem WebGL-Canvas */
+/* v1.3.2 3D-Hintergrund Test: Ebenen hinter transparentem WebGL-Canvas */
 #viewWrap{overflow:hidden;background:#0b1020}
 #bgLayers{position:absolute;inset:0;overflow:hidden;z-index:0}
 .bg-layer{position:absolute;inset:-5% -7%;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:transform;pointer-events:none}
@@ -119,13 +119,13 @@ input[type=text]{width:100%;padding:.65rem;font-size:1rem;border-radius:8px;bord
 #bgLayer-mid{background-image:radial-gradient(70% 34% at 18% 108%,#0f766e 0 58%,transparent 59%),radial-gradient(75% 38% at 82% 110%,#115e59 0 58%,transparent 59%),linear-gradient(to top,#134e4a 0 12%,transparent 30%)}
 #bgLayer-front{background-image:radial-gradient(34% 24% at 4% 106%,#052e16 0 62%,transparent 63%),radial-gradient(34% 24% at 96% 106%,#052e16 0 62%,transparent 63%),linear-gradient(to top,#020617 0 7%,#14532d 8%,transparent 15%)}
 #gl{position:relative;z-index:1;background:transparent}
-#hint,#status{z-index:2}
+#hint,#status{z-index:2;pointer-events:none}
 body.bg-off #bgLayers{display:none}
 body.bg-off #gl{background:radial-gradient(120% 100% at 50% 0%,#1b2a57,#0b1020)}
 .bg-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.45rem 0}
 .bg-thumb{width:3.4rem;height:2.1rem;object-fit:cover;border-radius:.45rem;border:1px solid #3a4c8f;background:#000}
 
-/* v1.3.1 Startbildschirm */
+/* v1.3.2 Startbildschirm */
 #startScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:radial-gradient(120% 100% at 50% 0%,#1e3a5f,#0b1020 70%);overflow:auto}
 #startScreen[hidden]{display:none}
 .start-card{width:min(46rem,100%);background:#10172eee;border:1px solid #3a4c8f;border-radius:1.2rem;padding:1.2rem;box-shadow:0 1rem 3rem #000a}

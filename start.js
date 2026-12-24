@@ -1,5 +1,5 @@
 'use strict';
-/* Kayo 3D Studio v1.3.1 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
+/* Kayo 3D Studio v1.3.2 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
 (function(root){
   function summarizeLast(savedText,metaText){
     try{
