@@ -12,3 +12,4 @@
 - [ ] Kompakt wie Nomad Sculpt: kleine Buttons, einklappbare Panels, mehr 3D-Fläche (Kayhan 24.12.2026, erst sammeln)
 - [x] Vollbild-Button v1.1.1
 - [x] Kompakt-UI wie Nomad + Vollbild v1.2.0
+- [x] Lesbare UI v1.2.1: größere Schrift/Buttons/Slider/Panel + A−/A+

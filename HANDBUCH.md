@@ -26,5 +26,8 @@ nicht verdrahtet, keine Authentifizierung/Kostenkontrolle/Job-Status; erst mit f
 Gradio-API, sicherer serverseitiger Schnittstelle und Kayhans Kostenfreigabe anbinden.
 Keine GPU-/Kostenaufrufe in Etappe 1.
 
+## Lesbare UI v1.2.1
+Schrift, Buttons, Slider und Panel größer. Oben A−/A+ für Schriftgröße, Auswahl wird lokal gespeichert. Panel weiterhin einklappbar, Vollbild und Update oben.
+
 ## Kompakt v1.2.0
 Kleine Buttons, Panel mit ☰ ein-/ausklappen, Abschnitte per Überschrift einklappen, mehr 3D-Fläche. Vollbild-Button bleibt.

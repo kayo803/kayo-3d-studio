@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.2.0';let swReg=null,updateReloading=false;
+const APP_VERSION='1.2.1';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -574,3 +574,15 @@ draw();
 /* Kompakt: Panel + einklappbare Abschnitte v1.2.0 */
 (()=>{const b=document.getElementById('panelBtn');if(b)b.onclick=()=>{document.body.classList.toggle('panel-hidden');window.dispatchEvent(new Event('resize'));};
 document.querySelectorAll('aside h2').forEach(h=>{h.title='Ein-/ausklappen';h.onclick=()=>{const closed=h.classList.toggle('closed');let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display=closed?'none':'';n=n.nextElementSibling;}};});})();
+
+/* Schriftgröße A-/A+ v1.2.1: Auswahl lokal speichern, Projekt-Daten unberührt */
+(()=>{const steps=[0.85,0.95,1.05,1.15,1.3];let i=steps.indexOf(parseFloat(localStorage.getItem('kayo3d-ui-scale')));
+ if(i<0)i=window.matchMedia('(min-width:700px)').matches?2:1;
+ const apply=(save)=>{document.documentElement.style.fontSize=(16*steps[i])+'px';
+  try{localStorage.setItem('kayo3d-ui-scale',String(steps[i]));}catch(_){}
+  window.dispatchEvent(new Event('resize'));
+  if(save&&typeof status==='function')status('Schriftgröße '+Math.round(steps[i]*100)+' %');};
+ const minus=document.getElementById('fontMinusBtn'),plus=document.getElementById('fontPlusBtn');
+ if(minus)minus.onclick=()=>{i=Math.max(0,i-1);apply(true);};
+ if(plus)plus.onclick=()=>{i=Math.min(steps.length-1,i+1);apply(true);};
+ apply(false);})();
