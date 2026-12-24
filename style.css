@@ -137,3 +137,21 @@ body.bg-off #gl{background:radial-gradient(120% 100% at 50% 0%,#1b2a57,#0b1020)}
 .start-choice:disabled{opacity:.45}
 body.embed #startScreen{display:none}
 @media(max-width:600px){.start-grid{grid-template-columns:1fr}.start-choice{min-height:4.4rem}.start-card{padding:1rem}}
+
+
+/* v1.3.3 Panel/Regler-Fix: nichts darf Panel oder Slider blockieren */
+header{position:relative;z-index:12;pointer-events:auto}
+main{position:relative;z-index:1}
+aside{position:relative;z-index:11;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain}
+#bgLayers,.bg-layer,#hint,#status{pointer-events:none!important}
+#startScreen[hidden]{display:none!important;pointer-events:none!important}
+body.panel-hidden aside{display:none!important}
+.panel-head{position:sticky;top:-.9rem;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:-.9rem -.9rem .6rem;padding:.65rem .9rem;background:#131a33;border-bottom:1px solid #26325e}
+#panelCloseBtn{font-weight:800;background:#7f1d1d;border-color:#ef4444}
+input[type=range]{position:relative;z-index:2;pointer-events:auto!important;touch-action:pan-y;min-height:2.6rem;margin:0;padding:0;background:transparent}
+.slider input[type=range]{width:100%;min-width:0}
+aside button,aside input,aside label,aside summary{pointer-events:auto}
+@media (max-width:600px), (max-height:500px) and (max-width:900px){
+  aside{position:absolute;z-index:11}
+  .panel-head{top:-1.1rem;margin-top:-1.1rem}
+}

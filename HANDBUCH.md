@@ -60,3 +60,6 @@ weiterhin NICHT angeschlossen (Etappe 2, erst nach Kayhans Freigabe).
 
 ## v1.3.2 Parallax-Touch-Fix
 Hintergrund reagiert sichtbar auf 1-Finger-Ziehen, 2-Finger-Pinch und Mausrad, auch in leerer Szene mit Testhintergrund.
+
+## v1.3.3 Panel/Regler-Fix
+Panel-Schalter oben und Schließen-Button im Panel. Regler bleiben auch ohne Objekt beweglich; Wirkung erst mit Objekt. Vor Übergabe Panel und Regler per Event-Simulation kontrolliert.

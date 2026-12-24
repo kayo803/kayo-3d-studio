@@ -1,5 +1,5 @@
 'use strict';
-/* Kayo 3D Studio v1.3.2 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
+/* Kayo 3D Studio v1.3.3 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
 (function(root){
   function summarizeLast(savedText,metaText){
     try{
@@ -14,11 +14,39 @@
       return{available:true,label:(names||objs.length+' Objekt(e)')+when};
     }catch(_){return{available:false,label:'Letztes Projekt nicht lesbar.'};}
   }
-  const api={summarizeLast};
+
+  /* Panel immer bedienbar (v1.3.3): Schalter oben + Schließen im Panel. */
+  function setupPanel(){
+    const btn=document.querySelector('#panelBtn');
+    const close=document.querySelector('#panelCloseBtn');
+    const phoneMq=window.matchMedia('(max-width:600px), (max-height:500px) and (max-width:900px)');
+    const sync=()=>{const hidden=document.body.classList.contains('panel-hidden');
+      if(btn){btn.setAttribute('aria-expanded',hidden?'false':'true');
+        btn.textContent=hidden?'☰ Panel öffnen':'☰ Panel schließen';}};
+    const setHidden=(hidden,save)=>{
+      document.body.classList.toggle('panel-hidden',!!hidden);sync();
+      if(save&&phoneMq.matches){try{localStorage.setItem('kayo3d-panel-phone',hidden?'closed':'open');}catch(_){}}
+      window.dispatchEvent(new Event('resize'));};
+    try{
+      const saved=localStorage.getItem('kayo3d-panel-phone');
+      if(phoneMq.matches&&saved==='closed')document.body.classList.add('panel-hidden');
+      else if(phoneMq.matches&&saved===null)document.body.classList.add('panel-hidden');
+    }catch(_){if(phoneMq.matches)document.body.classList.add('panel-hidden');}
+    if(btn)btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+      setHidden(!document.body.classList.contains('panel-hidden'),true);});
+    if(close)close.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setHidden(true,true);});
+    if(phoneMq.addEventListener)phoneMq.addEventListener('change',()=>{
+      try{if(phoneMq.matches&&localStorage.getItem('kayo3d-panel-phone')===null)setHidden(true,false);}catch(_){}});
+    sync();
+    root.KayoPanel={setHidden,sync,isHidden:()=>document.body.classList.contains('panel-hidden')};
+  }
+
+  const api={summarizeLast,setupPanel};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.KayoStart=api;
   if(typeof document==='undefined')return;
   document.addEventListener('DOMContentLoaded',()=>{
+    setupPanel();
     const overlay=document.querySelector('#startScreen');if(!overlay)return;
     const params=new URLSearchParams(location.search);
     if(params.get('embed')==='1'||params.get('start')==='0'){overlay.hidden=true;return;}
@@ -26,7 +54,7 @@
     const last=document.querySelector('#startLastInfo');if(last)last.textContent=info.label;
     const cont=document.querySelector('#startContinue');if(cont)cont.disabled=!info.available;
     const studio=()=>root.KayoStudio||{};
-    const bind=(id,fn)=>{const b=document.querySelector(id);if(b)b.addEventListener('click',()=>{overlay.hidden=true;fn(studio());});};
+    const bind=(id,fn)=>{const b=document.querySelector(id);if(b)b.addEventListener('click',()=>{overlay.hidden=true;fn(studio());if(root.KayoPanel)root.KayoPanel.sync();});};
     bind('#startContinue',s=>s.continueLast&&s.continueLast());
     bind('#startNew',s=>s.newScene&&s.newScene());
     bind('#startOpen',s=>s.openFile&&s.openFile());

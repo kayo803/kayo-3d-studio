@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.3.2';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.3';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -214,17 +214,20 @@ const sliderEls={};
 for(const[key,label,min,max,step]of SLIDERS){const d=document.createElement('div');d.className='slider';
   d.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
   const inp=d.querySelector('input'),out=d.querySelector('output');sliderEls[key]={inp,out};
-  inp.oninput=()=>{const o=objects[sel];if(!o)return;o.dirty=true;const v=parseFloat(inp.value);
+  const applySlider=()=>{const v=parseFloat(inp.value);out.value=(Math.round(v*100)/100);
+    const o=objects[sel];if(!o){status('Regler bewegt sich. Für Wirkung erst Objekt hinzufügen oder Datei öffnen.');return;}
+    o.dirty=true;
     if(key.startsWith('pos'))o.pos[+key[3]]=v;else if(key.startsWith('rot'))o.rot[+key[3]]=v;else o[key]=v;
-    out.value=(Math.round(v*100)/100);autosave();};
-  inp.onchange=()=>pushHist();$('#sliders').appendChild(d);}
+    autosave();};
+  inp.disabled=false;inp.addEventListener('input',applySlider);inp.addEventListener('change',()=>{applySlider();if(objects[sel])pushHist();});$('#sliders').appendChild(d);}
 function refresh(){const ul=$('#objList');ul.innerHTML='';
   objects.forEach((o,i)=>{const li=document.createElement('li');li.textContent=o.name;
     li.className=i===sel?'sel':'';li.onclick=()=>{sel=i;refresh();};ul.appendChild(li);});
   const o=objects[sel];
-  for(const[key]of SLIDERS){const{inp,out}=sliderEls[key];inp.disabled=!o;
+  for(const[key]of SLIDERS){const{inp,out}=sliderEls[key];inp.disabled=false;
     if(o){const v=key.startsWith('pos')?o.pos[+key[3]]:key.startsWith('rot')?o.rot[+key[3]]:o[key];
-      inp.value=v;out.value=Math.round(v*100)/100;}}
+      inp.value=v;out.value=Math.round(v*100)/100;}
+    else out.value=Math.round((parseFloat(inp.value)||0)*100)/100;}
   if(o){$('#color').value=o.color;$('#wire').checked=o.wire;}
   if(o){$('#emissive').value=o.emissive||'#000000';$('#emissiveI').value=o.emissiveI||0;}status(o?`${o.name} · ${o.g.idx.length/3|0} Dreiecke · ${o.material||'Standard'}`:'Kein Objekt');autosave();pushHist();}
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
@@ -661,15 +664,9 @@ draw();
      try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(_){}}
  }catch(_){status('Vollbild blockiert – App installieren, dann Vollbild.');}sync();};})();
 
-/* Kompakt: Panel + einklappbare Abschnitte v1.2.0 */
-(()=>{const b=document.getElementById('panelBtn');
-const phoneMq=window.matchMedia('(max-width:600px), (max-height:500px) and (max-width:900px)');
-const phonePanelDefault=()=>{try{if(phoneMq.matches&&localStorage.getItem('kayo3d-panel-phone')===null)document.body.classList.add('panel-hidden');}catch(_){if(phoneMq.matches)document.body.classList.add('panel-hidden');}};
-phonePanelDefault();if(phoneMq.addEventListener)phoneMq.addEventListener('change',phonePanelDefault);
-if(b)b.onclick=()=>{document.body.classList.toggle('panel-hidden');
- if(phoneMq.matches){try{localStorage.setItem('kayo3d-panel-phone',document.body.classList.contains('panel-hidden')?'closed':'open');}catch(_){}}
- window.dispatchEvent(new Event('resize'));};
-document.querySelectorAll('aside h2').forEach(h=>{h.title='Ein-/ausklappen';h.onclick=()=>{const closed=h.classList.toggle('closed');let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display=closed?'none':'';n=n.nextElementSibling;}};});})();
+/* Einklappbare Abschnitte. Panel-Schalter liegt in start.js, damit er auch
+   unabhängig vom Editor-Code immer funktioniert (v1.3.3). */
+(()=>{document.querySelectorAll('aside h2').forEach(h=>{h.title='Ein-/ausklappen';h.onclick=()=>{const closed=h.classList.toggle('closed');let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display=closed?'none':'';n=n.nextElementSibling;}};});})();
 
 /* Schriftgröße A-/A+ v1.2.2: sichtbar skalieren, Prozent zeigen, Auswahl speichern.
    Fix: index.html lädt app.js/style.css mit ?v=1.2.2, damit alter SW-Cache
