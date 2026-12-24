@@ -1,0 +1,30 @@
+# Kayo 3D Studio – Handbuch Etappe 1
+## Bedienung
+Öffnen: GLB/OBJ/STL/Projekt-JSON. Export: GLB (PBR) oder OBJ. Materialbibliothek,
+Emissive, Zentrieren/Boden/Spiegeln/Glätten, Qualitätskontrolle, Undo/Redo (Strg+Z/Y).
+## Robot2-Test (24.12.2026, Drive Robot2.glb, 16.728.884 Bytes)
+Import: 1 Teil, 497.726 Dreiecke, 299.877 Vertices, UV+Normalen vorhanden,
+BaseColor WebP 877.632 B SHA256 aad20600ab9e00632d92584f836c351852b6d41f473b2f0c4526de36263c45c4,
+MetallicRoughness WebP 280.600 B SHA256 c2065028f6ae828f30cddd2b7c19e8edd188ae9b6e1ae1220fd46eacaf2763b8,
+Metallic 1 / Rauheit 1, alphaMode OPAQUE, keine Skelette/Animationen im Original.
+Export-Roundtrip: beide Bild-SHA256 identisch, EXT_texture_webp gesetzt, QC ohne Fehler
+außer Dreieck-Warnung >300k (Android/Godot-LOD spätere Etappe).
+## Erhalten / Grenzen (ehrlich)
+Geometrie/UV/Normalen/Transformationen erhalten (Hierarchie als Pfad+Gruppe exportiert,
+nicht als Original-Nodebaum). Transparenz BLEND/MASK/alphaCutoff/doubleSided erhalten
+und in Vorschau dargestellt. Skelette/Animationen: Vorschau spielt sie nicht ab;
+unveränderter Export gibt Original-GLB byte-identisch zurück, nach Bearbeitung gehen
+sie verloren (Warnung beim Import). Projekt-JSON/Autosave speichert keine Textur-Bytes;
+nach Neuladen Texturen erneut importieren. Große Modelle: Undo-Snapshot >4 MB wird
+übersprungen.
+## Schwachstellen Artwork / GPU
+Artwork: nur postMessage-Brücke (?embed=1, kayo3d:project/load), kein gemeinsamer
+Speicher, keine Herkunftsprüfung (origin '*') – vor Produktivnutzung Origin einschränken,
+große Geometrie als JSON kann langsam/zu groß sein, Texturen gehen über Brücke verloren.
+GPU/TRELLIS: nur URL-Erreichbarkeitsprüfung (no-cors, Antwort nicht lesbar), Bild→3D
+nicht verdrahtet, keine Authentifizierung/Kostenkontrolle/Job-Status; erst mit fester
+Gradio-API, sicherer serverseitiger Schnittstelle und Kayhans Kostenfreigabe anbinden.
+Keine GPU-/Kostenaufrufe in Etappe 1.
+
+## Kompakt v1.2.0
+Kleine Buttons, Panel mit ☰ ein-/ausklappen, Abschnitte per Überschrift einklappen, mehr 3D-Fläche. Vollbild-Button bleibt.

@@ -1,0 +1,1 @@
+{"_hinweis":"Nur Vorbereitung: APK spaeter mit Capacitor aus exakt diesen PWA-Dateien bauen (kein zweiter Editor). Braucht Node + Android SDK + Kayhans Signing-Key. Nichts installiert, keine Kosten.","android":{"allowMixedContent":false},"appId":"de.kayo.studio3d","appName":"Kayo 3D Studio","backgroundColor":"#0b1020","webDir":"."}

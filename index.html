@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Kayo 3D Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>🧊 Kayo 3D Studio</strong><span class="badge">PWA · lokal</span>
+  <span class="sp"></span>
+  <button id="installBtn" hidden>📲 Installieren</button><button id="fullscreenBtn" title="Vollbild an/aus">⛶ Vollbild</button><button id="updateBtn" title="Neue Version prüfen und installieren">🔄 Update</button><span class="badge" id="versionBadge">v1.2.0</span>
+  <button id="panelBtn" title="Panel ein-/ausklappen">☰ Panel</button><button id="saveBtn">💾 Projekt</button>
+  <label class="btn">📂 Öffnen<input id="openFile" type="file" accept=".glb,.obj,.stl,.json,model/gltf-binary" hidden></label>
+  <button id="undoBtn">↩ Rückgängig</button><button id="redoBtn">↪ Wiederholen</button><button id="exportGlbBtn">⬇ GLB (PBR)</button><button id="exportBtn">⬇ OBJ</button>
+</header>
+<main>
+  <section id="viewWrap">
+    <canvas id="gl"></canvas>
+    <div id="hint">Ziehen: drehen · 2 Finger / Rad: Zoom · Objekt antippen: auswählen</div>
+    <div id="status" role="status"></div>
+  </section>
+  <aside>
+    <h2>Objekte</h2>
+    <div class="row">
+      <button data-add="cube">Würfel</button><button data-add="sphere">Kugel</button>
+      <button data-add="cylinder">Zylinder</button><button data-add="cone">Kegel</button>
+      <button data-add="torus">Ring</button>
+    </div>
+    <ul id="objList"></ul>
+    <div class="row"><button id="dupBtn">Duplizieren</button><button id="delBtn">Löschen</button></div>
+    <h2>Bearbeiten (lokal)</h2>
+    <div id="sliders"></div>
+    <label>Farbe <input id="color" type="color" value="#37c8ff"></label>
+    <label><input id="wire" type="checkbox"> Drahtgitter</label>
+    <label>Emissive-Farbe <input id="emissive" type="color" value="#000000"></label>
+    <label>Emissive-Stärke <input id="emissiveI" type="range" min="0" max="2" step="0.05" value="0"></label>
+    <h2>Materialbibliothek (PBR)</h2><div class="row" id="matLib"></div>
+    <p class="small">Prozedurale Textur wird in GLB eingebettet (BaseColor + Normal + Metallic-Roughness + AO in ORM-Kanälen getrennt als MR/AO).</p>
+    <h2>Editor</h2><div class="row"><button id="centerBtn">Zentrieren</button><button id="groundBtn">Auf Boden</button><button id="mirrorBtn">Spiegeln X</button><button id="smoothBtn">Glätten (Normalen)</button></div>
+    <h2>Qualitätskontrolle</h2><div class="row"><button id="qcBtn">Prüfen</button></div><p class="small" id="qcOut">Noch nicht geprüft.</p>
+    <h2>KI / GPU-Server</h2>
+    <p class="small">Nur für rechenintensive KI (z. B. TRELLIS.2). Alles andere läuft lokal im Browser, auch offline. Es wird nichts automatisch gestartet und nichts kostenpflichtig aufgerufen.</p>
+    <label>Server-URL <input id="gpuUrl" type="url" placeholder="https://… (Gradio/TRELLIS)" autocomplete="off"></label>
+    <div class="row"><button id="gpuTest">Verbindung prüfen</button><button id="gpuSend" disabled>Bild → 3D (KI)</button></div>
+    <p class="small" id="gpuState">Kein Server verbunden.</p>
+    <h2>Artwork-Integration (optional)</h2>
+    <p class="small">Eigenständig nutzbar. Eingebettet (<code>?embed=1</code>) sendet die App Projekt/OBJ per <code>postMessage</code> an Artwork und empfängt Objekte von dort.</p>
+    <button id="sendArtwork">An Artwork senden</button>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

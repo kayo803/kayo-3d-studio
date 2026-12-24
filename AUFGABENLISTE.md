@@ -1,0 +1,14 @@
+# Kayo 3D Studio – Aufgabenliste (Etappe 1 abgeschlossen, Stopp)
+- [x] MVP gesichert (kayo-3d-studio-pwa-mvp-gesichert.zip)
+- [x] GLB-Import: Geometrie, UV, Normalen, Node-Transformationen, Hierarchie-Pfade
+- [x] Originaltexturen PNG/JPEG/WebP (EXT_texture_webp), PBR-Faktoren, Transparenz alphaMode/alphaCutoff/doubleSided
+- [x] GLB-Export eingebettete Texturen (Original-Bytes), prozedurale PBR-Texturen für eigene Objekte
+- [x] Undo/Redo, Materialbibliothek, Editor-Aktionen, Qualitätskontrolle
+- [x] Robot2.glb Import/Export-Vergleich (siehe HANDBUCH.md)
+- [ ] Skelette/Animationen abspielen/bearbeiten (Etappe später; unverändert = Original-Export byte-identisch, bearbeitet = Verlust mit Warnung)
+- [ ] LOD/Polygonreduzierung, Rigging, Reparatur, TRELLIS-Anbindung, APK (spätere Etappen, nicht begonnen)
+
+## Gesammelt (nicht jetzt)
+- [ ] Kompakt wie Nomad Sculpt: kleine Buttons, einklappbare Panels, mehr 3D-Fläche (Kayhan 24.12.2026, erst sammeln)
+- [x] Vollbild-Button v1.1.1
+- [x] Kompakt-UI wie Nomad + Vollbild v1.2.0
