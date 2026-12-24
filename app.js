@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.2.2';let swReg=null,updateReloading=false;
+const APP_VERSION='1.2.3';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -574,7 +574,13 @@ draw();
  }catch(_){status('Vollbild blockiert – App installieren, dann Vollbild.');}sync();};})();
 
 /* Kompakt: Panel + einklappbare Abschnitte v1.2.0 */
-(()=>{const b=document.getElementById('panelBtn');if(b)b.onclick=()=>{document.body.classList.toggle('panel-hidden');window.dispatchEvent(new Event('resize'));};
+(()=>{const b=document.getElementById('panelBtn');
+const phoneMq=window.matchMedia('(max-width:600px), (max-height:500px) and (max-width:900px)');
+const phonePanelDefault=()=>{try{if(phoneMq.matches&&localStorage.getItem('kayo3d-panel-phone')===null)document.body.classList.add('panel-hidden');}catch(_){if(phoneMq.matches)document.body.classList.add('panel-hidden');}};
+phonePanelDefault();if(phoneMq.addEventListener)phoneMq.addEventListener('change',phonePanelDefault);
+if(b)b.onclick=()=>{document.body.classList.toggle('panel-hidden');
+ if(phoneMq.matches){try{localStorage.setItem('kayo3d-panel-phone',document.body.classList.contains('panel-hidden')?'closed':'open');}catch(_){}}
+ window.dispatchEvent(new Event('resize'));};
 document.querySelectorAll('aside h2').forEach(h=>{h.title='Ein-/ausklappen';h.onclick=()=>{const closed=h.classList.toggle('closed');let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display=closed?'none':'';n=n.nextElementSibling;}};});})();
 
 /* Schriftgröße A-/A+ v1.2.2: sichtbar skalieren, Prozent zeigen, Auswahl speichern.

@@ -35,3 +35,11 @@ Kleine Buttons, Panel mit ☰ ein-/ausklappen, Abschnitte per Überschrift einkl
 ## A+ Fix v1.2.2
 - Ursache: alter Service-Worker-Cache konnte neue index.html mit alter app.js/style.css mischen, A+ ohne Handler.
 - Fix: app.js/style.css mit ?v=1.2.2, SW network-first fuer HTML/CSS/JS/version.json, A-/A+ mit Prozentanzeige 80-155 %, Auswahl gespeichert.
+
+## Handy kompakt v1.2.3
+Nur Handy (Hoch-/Querformat): oben eine horizontal wischbare Button-Zeile statt
+mehrerer Reihen, Panel als Blatt ueber dem Modell, standardmaessig eingeklappt
+(☰ Panel oeffnet/schliesst, Auswahl wird auf dem Handy gespeichert), dadurch
+deutlich mehr 3D-Flaeche. Tablet-Ansicht unveraendert. A-/A+ mit Prozent,
+Vollbild, Update, GLB/OBJ und Projektdaten bleiben. Generator/TRELLIS.2 ist
+weiterhin NICHT angeschlossen (Etappe 2, erst nach Kayhans Freigabe).

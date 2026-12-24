@@ -14,3 +14,4 @@
 - [x] Kompakt-UI wie Nomad + Vollbild v1.2.0
 - [x] Lesbare UI v1.2.1: größere Schrift/Buttons/Slider/Panel + A−/A+
 - [x] A+ Fix v1.2.2: Cache-Mischung behoben, Prozentanzeige, Updateweg robust
+- [x] Handy kompakt v1.2.3: eine wischbare Button-Zeile, Panel als einklappbares Blatt, mehr 3D-Flaeche, Tablet unveraendert; Generator/TRELLIS.2 noch nicht angeschlossen (Etappe 2)
