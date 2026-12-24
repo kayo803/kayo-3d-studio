@@ -21,3 +21,4 @@
 - TRELLIS/Gradio Server-URL lokal speichern, Verbindung nur auf Klick prüfen, API-Endpunkt automatisch erkennen (optional API-Name unter Erweitert).
 - Generieren nur mit Bild + URL und nach Kostenbestätigung; Fortschritt, Abbrechen, Ergebnis-GLB Download + Auto-Import in Editor.
 - Echter TRELLIS-Test offen, bis Kayhan Gradio-Link gibt. Kein Auto-Start, keine Servermiete.
+- [x] v1.3.1 3D-Hintergrund Test: 3 Bilder Hinten/Mitte/Vorne, Parallax beim Drehen, Stärke/An-Aus, Farbverlauf-Test ohne Bilder, lokal gespeichert

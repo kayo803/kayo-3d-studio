@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.3.0';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.1';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -145,7 +145,7 @@ function model(o){const[rx,ry,rz]=o.rot.map(d=>d*Math.PI/180),s=o.scale;
 const cam={yaw:.6,pitch:.35,dist:6};
 function eye(){return[Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist,
   Math.sin(cam.pitch)*cam.dist,Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist];}
-function draw(){if(!gl)return;const dpr=Math.min(devicePixelRatio||1,2);
+function draw(){if(window.KayoParallax)KayoParallax.update(cam.yaw,cam.pitch);if(!gl)return;const dpr=Math.min(devicePixelRatio||1,2);
   const w=cv.clientWidth*dpr|0,h=cv.clientHeight*dpr|0;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
