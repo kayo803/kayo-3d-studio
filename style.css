@@ -124,3 +124,16 @@ body.bg-off #bgLayers{display:none}
 body.bg-off #gl{background:radial-gradient(120% 100% at 50% 0%,#1b2a57,#0b1020)}
 .bg-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.45rem 0}
 .bg-thumb{width:3.4rem;height:2.1rem;object-fit:cover;border-radius:.45rem;border:1px solid #3a4c8f;background:#000}
+
+/* v1.3.1 Startbildschirm */
+#startScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:radial-gradient(120% 100% at 50% 0%,#1e3a5f,#0b1020 70%);overflow:auto}
+#startScreen[hidden]{display:none}
+.start-card{width:min(46rem,100%);background:#10172eee;border:1px solid #3a4c8f;border-radius:1.2rem;padding:1.2rem;box-shadow:0 1rem 3rem #000a}
+.start-card h1{font-size:1.7rem;margin:.2rem 0 .4rem}
+.start-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.7rem;margin:1rem 0}
+.start-choice{min-height:5.2rem;text-align:left;font-size:1.15rem;font-weight:750;border-radius:1rem;padding:1rem;line-height:1.25}
+.start-choice span{display:block;font-size:.9rem;font-weight:500;opacity:.82;margin-top:.35rem}
+.start-choice.primary{background:#14532d;border-color:#22c55e}
+.start-choice:disabled{opacity:.45}
+body.embed #startScreen{display:none}
+@media(max-width:600px){.start-grid{grid-template-columns:1fr}.start-choice{min-height:4.4rem}.start-card{padding:1rem}}

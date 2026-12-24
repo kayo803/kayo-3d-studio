@@ -17,7 +17,7 @@ async function checkUpdate(manual){
       setUpdateBtn('⬇ Update installieren',false);
       status('🔔 Neue Version '+(v?v.version:'')+' bereit. Tippe „Update installieren“ – Daten werden gesichert, App startet neu, Projekt bleibt erhalten.');
       const b=document.querySelector('#updateBtn');
-      b.onclick=async()=>{try{localStorage.setItem('kayo3d-project',JSON.stringify(projectJSON()));}catch(_){}
+      b.onclick=async()=>{try{if(startDone)localStorage.setItem('kayo3d-project',JSON.stringify(projectJSON()));}catch(_){}
         setUpdateBtn('⬇ Installiere… Neustart…',true);status('Daten gesichert. Update wird installiert, App startet neu…');
         const w=swReg&&(swReg.waiting||swReg.installing);
         if(w)w.postMessage({type:'SKIP_WAITING'});
@@ -80,7 +80,7 @@ function prim(kind){
   return geo(P,I);}
 
 /* ---------- Zustand ---------- */
-let objects=[],sel=-1,idSeq=1;const texRegistry={};let texSeq=1;
+let objects=[],sel=-1,idSeq=1,startDone=false;const texRegistry={};let texSeq=1;
 const NAMES={cube:'Würfel',sphere:'Kugel',cylinder:'Zylinder',cone:'Kegel',torus:'Ring'};
 function addObject(name,g,kind){const o={id:idSeq++,name,kind:kind||null,g,
   pos:[objects.length%3-1,0,0],rot:[0,0,0],scale:1,color:'#37c8ff',metal:.15,rough:.45,wire:false,emissive:'#000000',emissiveI:0,material:'Standard'};
@@ -384,8 +384,11 @@ function loadProject(p){objects=[];sel=-1;
   sel=objects.length?0:-1;refresh();}
 $('#saveBtn').onclick=()=>download('kayo-projekt.json',JSON.stringify(projectJSON()),'application/json');
 let saveTimer=0;
-function autosave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{
-  try{localStorage.setItem('kayo3d-project',JSON.stringify(projectJSON()));}catch(_){/* zu groß: nur Datei-Export */}},400);}
+function autosave(){if(!startDone)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{
+  try{const j=projectJSON();j.savedAt=new Date().toISOString();
+    localStorage.setItem('kayo3d-project',JSON.stringify(j));
+    localStorage.setItem('kayo3d-project-meta',JSON.stringify({savedAt:j.savedAt,names:objects.map(o=>o.name)}));
+  }catch(_){/* zu groß: nur Datei-Export, letztes Projekt bleibt */}},400);}
 
 /* ---------- Generator Bild→3D (Etappe 2): nur auf Klick, Kostenwarnung ---------- */
 let genFile=null,genPreviewUrl=null,genAbort=null,genResultBlob=null,genResultName='kayo-generator.glb';
@@ -617,10 +620,24 @@ $('#exportGlbBtn').onclick=()=>{try{download('kayo-3d-studio.glb',exportGLB(),'m
  catch(err){status('GLB-Fehler: '+err.message);}};
 
 /* ---------- Start ---------- */
-try{const saved=localStorage.getItem('kayo3d-project');
-  if(saved)loadProject(JSON.parse(saved));}catch(_){}
-if(!objects.length){addObject('Würfel',prim('cube'),'cube');
-  const s=addObject('Kugel',prim('sphere'),'sphere');s.pos=[1.6,.2,0];s.color='#ffb02e';sel=0;refresh();}
+/* v1.3.1 Startbildschirm: leer starten, letztes Projekt erst auf Auswahl laden.
+   Keine Würfel/Kugel als Startobjekte. */
+if(new URLSearchParams(location.search).get('embed')==='1'||new URLSearchParams(location.search).get('start')==='0')startDone=true;
+refresh();
+function showSection(id){document.body.classList.remove('panel-hidden');
+  const h=document.getElementById(id);if(!h)return;h.classList.remove('closed');
+  let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display='';n=n.nextElementSibling;}
+  setTimeout(()=>h.scrollIntoView({behavior:'smooth',block:'start'}),60);}
+window.KayoStudio={
+  continueLast(){startDone=true;try{const saved=localStorage.getItem('kayo3d-project');
+      if(saved){loadProject(JSON.parse(saved));status('Weiter geht es mit deinem letzten Projekt.');}
+      else status('Kein letztes Projekt gespeichert.');}
+    catch(_){status('Letztes Projekt konnte nicht geladen werden.');}},
+  newScene(){startDone=true;objects=[];sel=-1;refresh();status('Neue leere Szene. Objekt links hinzufügen oder Datei öffnen.');},
+  openFile(){startDone=true;$('#openFile').click();},
+  showGenerator(){startDone=true;showSection('genSection');status('Generator: Bild auswählen und Server-URL eintragen.');},
+  showBackground(){startDone=true;showSection('bgSection');status('Hintergrund-Test: Modell drehen oder 3 Bilder wählen.');}
+};
 draw();
 
 /* ---------- Vollbild (v1.2.0) ---------- */
