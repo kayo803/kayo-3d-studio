@@ -53,3 +53,9 @@ Siehe AUFGABENLISTE.md und HANDBUCH.md (Robot2-Test, Grenzen, Artwork/GPU-Schwac
 
 ## Update-Funktion (v1.1.0)
 Ein Button „🔄 Update“ oben: prüft `version.json` frisch vom Server, findet neue Service-Worker-Version, zeigt „⬇ Update installieren“. Ein Tipp speichert Projekt (localStorage bleibt, wird nie gelöscht), aktiviert neue Version, lädt neu. Alter App-Cache wird ersetzt. Grenze: PWA-Update braucht HTTPS (oder localhost) und dass die neue Version auf demselben Server/Link liegt; offline kein Update. APK später über Play Store/Capacitor.
+
+## v1.3.0 Generator (Etappe 2 Start)
+- Bild (PNG/JPG/WebP) auswählen, Vorschau, entfernen/ersetzen.
+- TRELLIS/Gradio Server-URL lokal speichern, Verbindung nur auf Klick prüfen, API-Endpunkt automatisch erkennen (optional API-Name unter Erweitert).
+- Generieren nur mit Bild + URL und nach Kostenbestätigung; Fortschritt, Abbrechen, Ergebnis-GLB Download + Auto-Import in Editor.
+- Echter TRELLIS-Test offen, bis Kayhan Gradio-Link gibt. Kein Auto-Start, keine Servermiete.

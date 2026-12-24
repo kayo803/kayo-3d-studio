@@ -43,3 +43,9 @@ mehrerer Reihen, Panel als Blatt ueber dem Modell, standardmaessig eingeklappt
 deutlich mehr 3D-Flaeche. Tablet-Ansicht unveraendert. A-/A+ mit Prozent,
 Vollbild, Update, GLB/OBJ und Projektdaten bleiben. Generator/TRELLIS.2 ist
 weiterhin NICHT angeschlossen (Etappe 2, erst nach Kayhans Freigabe).
+
+## v1.3.0 Generator (Etappe 2 Start)
+- Bild (PNG/JPG/WebP) auswählen, Vorschau, entfernen/ersetzen.
+- TRELLIS/Gradio Server-URL lokal speichern, Verbindung nur auf Klick prüfen, API-Endpunkt automatisch erkennen (optional API-Name unter Erweitert).
+- Generieren nur mit Bild + URL und nach Kostenbestätigung; Fortschritt, Abbrechen, Ergebnis-GLB Download + Auto-Import in Editor.
+- Echter TRELLIS-Test offen, bis Kayhan Gradio-Link gibt. Kein Auto-Start, keine Servermiete.

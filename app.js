@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.2.3';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.0';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -335,22 +335,26 @@ function parseSTL(buf){const dv=new DataView(buf),P=[],I=[];
 $('#openFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const ext=f.name.split('.').pop().toLowerCase();
     if(ext==='json'){loadProject(JSON.parse(await f.text()));status('Projekt geladen: '+f.name);}
-    else if(ext==='glb'){const parts=parseGLB(await f.arrayBuffer());
-      const origId='orig'+(texSeq++);texRegistry[origId]={originalGLB:new Uint8Array(await f.arrayBuffer()),
-        hasSkin:parts.hasSkin,animCount:parts.animCount,nodeCount:parts.nodeCount,fileName:f.name};
-      for(const part of parts){const o=addObject(part.name,part.g);
-        const texId='tex'+(texSeq++);texRegistry[texId]=part.tex;
-        Object.assign(o,{pos:part.fitPos,scale:part.fitScale,color:part.color,
-          baseFactor:part.baseFactor,metal:part.metal,rough:part.rough,
-          emissive:part.emissive,emissiveI:part.emissiveI,material:part.material,
-          tex:part.tex,texId,nodePath:part.nodePath,origId,dirty:false});}
-      sel=objects.length-parts.length;refresh();
-      status(`GLB importiert: ${parts.length} Teil(e), Originaltexturen/PBR/Transparenz erhalten (${f.name})`+
-        (parts.hasSkin||parts.animCount?` · ⚠ Skelett/Animationen (${parts.animCount}) werden in Vorschau nicht abgespielt; unverändert exportiert bleibt Original-GLB byte-identisch, nach Bearbeitung gehen sie verloren.`:'')+
-        ` · Hierarchie: ${parts.nodeCount} Nodes (Transformationen erhalten, Export als Gruppe).`);}
+    else if(ext==='glb'){importGLBBuffer(await f.arrayBuffer(),f.name);}
     else{const g=ext==='obj'?parseOBJ(await f.text()):parseSTL(await f.arrayBuffer());
       addObject(f.name.replace(/\.[^.]+$/,''),g);status('Importiert (lokal): '+f.name);}}
   catch(err){status('Fehler: '+err.message);}e.target.value='';};
+
+function importGLBBuffer(buf,fileName){
+  const parts=parseGLB(buf);
+  const origId='orig'+(texSeq++);texRegistry[origId]={originalGLB:new Uint8Array(buf),
+    hasSkin:parts.hasSkin,animCount:parts.animCount,nodeCount:parts.nodeCount,fileName};
+  for(const part of parts){const o=addObject(part.name,part.g);
+    const texId='tex'+(texSeq++);texRegistry[texId]=part.tex;
+    Object.assign(o,{pos:part.fitPos,scale:part.fitScale,color:part.color,
+      baseFactor:part.baseFactor,metal:part.metal,rough:part.rough,
+      emissive:part.emissive,emissiveI:part.emissiveI,material:part.material,
+      tex:part.tex,texId,nodePath:part.nodePath,origId,dirty:false});}
+  sel=objects.length-parts.length;refresh();
+  status(`GLB importiert: ${parts.length} Teil(e), Originaltexturen/PBR/Transparenz erhalten (${fileName})`+
+    (parts.hasSkin||parts.animCount?` · ⚠ Skelett/Animationen (${parts.animCount}) werden in Vorschau nicht abgespielt; unverändert exportiert bleibt Original-GLB byte-identisch, nach Bearbeitung gehen sie verloren.`:'')+
+    ` · Hierarchie: ${parts.nodeCount} Nodes (Transformationen erhalten, Export als Gruppe).`);
+  return parts;}
 
 /* ---------- Export / Projekt ---------- */
 function exportOBJ(){let out='# Kayo 3D Studio\n',base=1;
@@ -383,18 +387,78 @@ let saveTimer=0;
 function autosave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{
   try{localStorage.setItem('kayo3d-project',JSON.stringify(projectJSON()));}catch(_){/* zu groß: nur Datei-Export */}},400);}
 
-/* ---------- GPU/KI: nur auf Klick, kein Auto-Start, keine Kosten ohne Freigabe ---------- */
+/* ---------- Generator Bild→3D (Etappe 2): nur auf Klick, Kostenwarnung ---------- */
+let genFile=null,genPreviewUrl=null,genAbort=null,genResultBlob=null,genResultName='kayo-generator.glb';
 $('#gpuUrl').value=localStorage.getItem('kayo3d-gpu')||'';
-$('#gpuTest').onclick=async()=>{const url=$('#gpuUrl').value.trim();
-  if(!url){$('#gpuState').textContent='Bitte zuerst Server-URL eintragen.';return;}
-  localStorage.setItem('kayo3d-gpu',url);
-  $('#gpuState').textContent='Prüfe Erreichbarkeit …';
-  try{await fetch(url,{method:'GET',mode:'no-cors',cache:'no-store'});
-    $('#gpuState').textContent='Server erreichbar (Antwort nicht lesbar, CORS). KI-Aufruf erst nach deiner Freigabe + Bildauswahl.';
-    $('#gpuSend').disabled=false;}
-  catch(_){$('#gpuState').textContent='Nicht erreichbar. Läuft der Server / stimmt die URL? Es wurde nichts gestartet.';}};
-$('#gpuSend').onclick=()=>{$('#gpuState').textContent=
-  'Bereit: Bild→3D wird erst verdrahtet, wenn die Gradio-API des Servers feststeht (kein Blind-Aufruf, keine Kosten).';};
+$('#genApiName').value=localStorage.getItem('kayo3d-gen-api')||'';
+function genState(t){$('#gpuState').textContent=t;}
+function genRefresh(keepState){
+  const ok=!!genFile&&!!$('#gpuUrl').value.trim()&&!genAbort;
+  $('#gpuSend').disabled=!ok;
+  $('#genCancel').hidden=!genAbort;
+  $('#genProgress').hidden=!genAbort;
+  if(!genAbort&&!keepState)genState(!genFile?'Bitte Bild auswählen.':!$('#gpuUrl').value.trim()?
+    'Bild bereit. Bitte Server-URL eintragen.':'Bereit. Generieren startet den Job auf deinem Server (deine Kosten).');}
+$('#gpuUrl').addEventListener('input',()=>{localStorage.setItem('kayo3d-gpu',$('#gpuUrl').value.trim());genRefresh();});
+$('#genApiName').addEventListener('input',()=>localStorage.setItem('kayo3d-gen-api',$('#genApiName').value.trim()));
+$('#genImage').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/image\/(png|jpeg|webp)/.test(f.type)&&!/\.(png|jpe?g|webp)$/i.test(f.name)){
+    genState('Bitte PNG, JPG oder WebP wählen.');return;}
+  if(f.size>25*1024*1024){genState('Bild zu groß (max. 25 MB).');return;}
+  genFile=f;if(genPreviewUrl)URL.revokeObjectURL(genPreviewUrl);
+  genPreviewUrl=URL.createObjectURL(f);$('#genPreview').src=genPreviewUrl;
+  $('#genImageName').textContent=f.name+' · '+(f.size/1024).toFixed(0)+' KB';
+  $('#genPreviewWrap').hidden=false;genRefresh();};
+$('#genImageRemove').onclick=()=>{genFile=null;$('#genPreviewWrap').hidden=true;
+  if(genPreviewUrl){URL.revokeObjectURL(genPreviewUrl);genPreviewUrl=null;}genRefresh();};
+$('#gpuTest').onclick=async()=>{
+  let base;try{base=KayoGenerator.normBase($('#gpuUrl').value);}
+  catch(e){genState(e.message);return;}
+  localStorage.setItem('kayo3d-gpu',base);$('#gpuUrl').value=base;
+  genState('Prüfe Verbindung … (nur Lesen, kein Job, keine Generierung)');
+  try{const d=await KayoGenerator.discover(fetch,base);
+    const ep=KayoGenerator.chooseEndpoint(d.endpoints,$('#genApiName').value.trim());
+    genState(ep?'✅ Server erreichbar. Generator-Endpunkt: /'+ep.name+'. Bild wählen und generieren.':
+      '⚠ Server erreichbar, aber kein Generator-Endpunkt erkannt. API-Namen unter „Erweitert“ eintragen.');
+  }catch(e){
+    try{await fetch(base,{method:'GET',mode:'no-cors',cache:'no-store'});
+      genState('⚠ Server antwortet, aber API nicht lesbar (CORS oder kein Gradio). Generieren kann so scheitern – Gradio-Link mit CORS nötig.');
+    }catch(_){genState('❌ Nicht erreichbar. Läuft der Server, stimmt die URL? Es wurde nichts gestartet.');}}
+  genRefresh(true);};
+$('#genCancel').onclick=()=>{if(genAbort){genAbort.abort();
+  genState('Abgebrochen. Hinweis: Ein schon laufender Server-Job kann noch weiterlaufen und Kosten verursachen – Server ggf. selbst stoppen.');}};
+$('#genDownload').onclick=()=>{if(genResultBlob)download(genResultName,genResultBlob,'model/gltf-binary');};
+$('#gpuSend').onclick=async()=>{
+  if(!genFile||genAbort)return;
+  let base;try{base=KayoGenerator.normBase($('#gpuUrl').value);}
+  catch(e){genState(e.message);return;}
+  if(!confirm('3D generieren?\n\nDer Job läuft auf deinem GPU-Server und kann Kosten verursachen. Nichts wird automatisch gestartet oder verlängert.'))return;
+  genAbort=new AbortController();genResultBlob=null;$('#genDownload').hidden=true;$('#genRaw').hidden=true;genRefresh();
+  try{
+    const r=await KayoGenerator.run(fetch,base,genFile,
+      {apiName:$('#genApiName').value.trim(),signal:genAbort.signal,onStatus:genState});
+    if(!r.glbUrl){$('#genRaw').hidden=false;
+      $('#genRaw').textContent='⚠ Ergebnis ohne GLB-Link. Roh-Ergebnis: '+JSON.stringify(r.result).slice(0,500);
+      genState('Fertig, aber kein GLB im Ergebnis gefunden. Roh-Ergebnis unten – bitte Screenshot an Pamuk.');
+      return;}
+    genState('Fertig! GLB wird heruntergeladen und importiert …');
+    const resp=await fetch(r.glbUrl,{cache:'no-store',signal:genAbort.signal});
+    if(!resp.ok)throw new Error('GLB-Download Fehler '+resp.status);
+    const buf=await resp.arrayBuffer();
+    genResultBlob=new Blob([buf],{type:'model/gltf-binary'});
+    genResultName='kayo-generator-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.glb';
+    $('#genDownload').hidden=false;
+    $('#genRaw').hidden=false;$('#genRaw').innerHTML='Ergebnis: <a href="'+r.glbUrl+'" target="_blank" rel="noopener">GLB-Link öffnen</a>';
+    importGLBBuffer(buf,genResultName);
+    genState('✅ Fertig! Modell ist im Editor. Mit „Ergebnis-GLB herunterladen“ kannst du es speichern.');
+    if(document.body.classList.contains('panel-hidden')===false&&innerWidth<=820)
+      document.body.classList.add('panel-hidden');
+  }catch(e){
+    genState(e&&e.name==='AbortError'?'Abgebrochen. Server-Job kann noch laufen – ggf. Server selbst stoppen.':
+      '❌ Fehler: '+(e.message||e)+' Es wurde kein neuer Server gestartet.');
+  }finally{genAbort=null;genRefresh(true);
+    if(genResultBlob)genState('✅ Fertig! Modell ist im Editor. Ergebnis-GLB unten herunterladbar.');}};
+genRefresh();
 
 /* ---------- Artwork-Integration (optional, postMessage) ---------- */
 $('#sendArtwork').onclick=()=>{const msg={type:'kayo3d:project',project:projectJSON(),obj:exportOBJ()};

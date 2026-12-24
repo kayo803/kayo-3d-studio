@@ -15,3 +15,9 @@
 - [x] Lesbare UI v1.2.1: größere Schrift/Buttons/Slider/Panel + A−/A+
 - [x] A+ Fix v1.2.2: Cache-Mischung behoben, Prozentanzeige, Updateweg robust
 - [x] Handy kompakt v1.2.3: eine wischbare Button-Zeile, Panel als einklappbares Blatt, mehr 3D-Flaeche, Tablet unveraendert; Generator/TRELLIS.2 noch nicht angeschlossen (Etappe 2)
+
+## v1.3.0 Generator (Etappe 2 Start)
+- Bild (PNG/JPG/WebP) auswählen, Vorschau, entfernen/ersetzen.
+- TRELLIS/Gradio Server-URL lokal speichern, Verbindung nur auf Klick prüfen, API-Endpunkt automatisch erkennen (optional API-Name unter Erweitert).
+- Generieren nur mit Bild + URL und nach Kostenbestätigung; Fortschritt, Abbrechen, Ergebnis-GLB Download + Auto-Import in Editor.
+- Echter TRELLIS-Test offen, bis Kayhan Gradio-Link gibt. Kein Auto-Start, keine Servermiete.
