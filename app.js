@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.3.3';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.4';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -15,7 +15,7 @@ async function checkUpdate(manual){
     const waiting=swReg&&(swReg.waiting||swReg.installing);
     if(waiting||(v&&v.version&&v.version!==APP_VERSION)){
       setUpdateBtn('⬇ Update installieren',false);
-      status('🔔 Neue Version '+(v?v.version:'')+' bereit. Tippe „Update installieren“ – Daten werden gesichert, App startet neu, Projekt bleibt erhalten.');
+      status('🔔 Neue Version '+(v?v.version:'')+' bereit.'+((v&&Array.isArray(v.news)&&v.news.length)?' Neu: '+v.news.join(' · ')+'.':'')+' Tippe „Update installieren“ – Daten werden gesichert, App startet neu, Projekt bleibt erhalten.');
       const b=document.querySelector('#updateBtn');
       b.onclick=async()=>{try{if(startDone)localStorage.setItem('kayo3d-project',JSON.stringify(projectJSON()));}catch(_){}
         setUpdateBtn('⬇ Installiere… Neustart…',true);status('Daten gesichert. Update wird installiert, App startet neu…');
@@ -646,7 +646,7 @@ window.KayoStudio={
   newScene(){startDone=true;objects=[];sel=-1;refresh();status('Neue leere Szene. Panel öffnen oder Datei öffnen. Ziehen/2 Finger bewegen den Hintergrund.');},
   openFile(){startDone=true;$('#openFile').click();},
   showGenerator(){startDone=true;showSection('genSection');status('Generator: Bild auswählen und Server-URL eintragen.');},
-  showBackground(){startDone=true;showSection('bgSection');status('Hintergrund-Test: Modell drehen oder 3 Bilder wählen.');}
+  showBackground(){startDone=true;showSection('bgSection');if(window.KayoPanel)KayoPanel.setHidden(false,true);status('Hintergrund-Test: unten Modell öffnen, Panel oder Start tippen. 3 Bilder im Panel wählen.');}
 };
 draw();
 

@@ -8,13 +8,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="style.css?v=1.3.3">
+<link rel="stylesheet" href="style.css?v=1.3.4">
 </head>
 <body>
 <header>
   <strong>🧊 Kayo 3D Studio</strong><span class="badge">PWA · lokal</span>
   <button id="panelBtn" title="Panel ein-/ausklappen" aria-expanded="true">☰ Panel</button><span class="sp"></span>
-  <button id="installBtn" hidden>📲 Installieren</button><button id="fullscreenBtn" title="Vollbild an/aus">⛶ Vollbild</button><button id="updateBtn" title="Neue Version prüfen und installieren">🔄 Update</button><span class="badge" id="versionBadge">v1.3.3</span><button id="fontMinusBtn" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><span class="badge" id="fontScaleBadge" title="Schriftgröße">110 %</span><button id="fontPlusBtn" title="Schrift größer" aria-label="Schrift größer">A+</button>
+  <button id="installBtn" hidden>📲 Installieren</button><button id="fullscreenBtn" title="Vollbild an/aus">⛶ Vollbild</button><button id="updateBtn" title="Neue Version prüfen und installieren">🔄 Update</button><span class="badge" id="versionBadge">v1.3.4</span><button id="fontMinusBtn" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><span class="badge" id="fontScaleBadge" title="Schriftgröße">110 %</span><button id="fontPlusBtn" title="Schrift größer" aria-label="Schrift größer">A+</button>
   <button id="startBtn" title="Startbildschirm">🏠 Start</button><button id="saveBtn">💾 Projekt</button>
   <label class="btn">📂 Öffnen<input id="openFile" type="file" accept=".glb,.obj,.stl,.json,model/gltf-binary" hidden></label>
   <button id="undoBtn">↩ Rückgängig</button><button id="redoBtn">↪ Wiederholen</button><button id="exportGlbBtn">⬇ GLB (PBR)</button><button id="exportBtn">⬇ OBJ</button>
@@ -23,6 +23,12 @@
   <section id="viewWrap">
     <div id="bgLayers" aria-hidden="true"><div class="bg-layer" id="bgLayer-back"></div><div class="bg-layer" id="bgLayer-mid"></div><div class="bg-layer" id="bgLayer-front"></div></div>
     <canvas id="gl"></canvas>
+    <nav id="quickBar" aria-label="Schnellzugriff">
+      <button id="quickStart" type="button">🏠 Start</button>
+      <button id="quickOpen" type="button">📂 Modell öffnen</button>
+      <button id="quickPanel" type="button">☰ Panel</button>
+      <button id="quickBackground" type="button">🌄 Hintergrund</button>
+    </nav>
     <div id="hint">Ziehen: drehen · 2 Finger / Rad: Zoom · Objekt antippen: auswählen</div>
     <div id="status" role="status"></div>
   </section>
@@ -87,9 +93,9 @@
     <p class="small">Letztes Projekt wird nur auf diesem Gerät gespeichert. Große GLB-Texturen können fehlen – Original-GLB bitte zusätzlich behalten.</p>
   </div>
 </div>
-<script src="parallax.js?v=1.3.3"></script>
-<script src="generator.js?v=1.3.3"></script>
-<script src="app.js?v=1.3.3"></script>
-<script src="start.js?v=1.3.3"></script>
+<script src="parallax.js?v=1.3.4"></script>
+<script src="generator.js?v=1.3.4"></script>
+<script src="app.js?v=1.3.4"></script>
+<script src="start.js?v=1.3.4"></script>
 </body>
 </html>

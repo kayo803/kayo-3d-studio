@@ -1,7 +1,7 @@
 // Kayo 3D Studio – Update-fähiger Offline-Cache. Nur App-Dateien, keine Nutzerdaten.
-// v1.3.3: HTML/CSS/JS/version.json immer zuerst frisch vom Netz, damit keine
+// v1.3.4: HTML/CSS/JS/version.json immer zuerst frisch vom Netz, damit keine
 // neue index.html mit alter app.js/style.css aus dem Cache gemischt wird.
-const VERSION='1.3.3';
+const VERSION='1.3.4';
 const CACHE='kayo3d-v'+VERSION;
 const ASSETS=['./','index.html','style.css?v='+VERSION,'parallax.js?v='+VERSION,'start.js?v='+VERSION,'generator.js?v='+VERSION,'app.js?v='+VERSION,'manifest.webmanifest','version.json','icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));});

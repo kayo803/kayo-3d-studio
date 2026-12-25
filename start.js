@@ -1,5 +1,5 @@
 'use strict';
-/* Kayo 3D Studio v1.3.3 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
+/* Kayo 3D Studio v1.3.4 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
 (function(root){
   function summarizeLast(savedText,metaText){
     try{
@@ -15,7 +15,7 @@
     }catch(_){return{available:false,label:'Letztes Projekt nicht lesbar.'};}
   }
 
-  /* Panel immer bedienbar (v1.3.3): Schalter oben + Schließen im Panel. */
+  /* Panel immer bedienbar (v1.3.4): Schalter oben + Schließen im Panel. */
   function setupPanel(){
     const btn=document.querySelector('#panelBtn');
     const close=document.querySelector('#panelCloseBtn');
@@ -45,8 +45,17 @@
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.KayoStart=api;
   if(typeof document==='undefined')return;
-  document.addEventListener('DOMContentLoaded',()=>{
+  const init=()=>{
     setupPanel();
+    const openPanelTo=(id)=>{if(root.KayoPanel)root.KayoPanel.setHidden(false,true);
+      const h=id&&document.getElementById(id);if(h){h.classList.remove('closed');
+        let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display='';n=n.nextElementSibling;}
+        setTimeout(()=>h.scrollIntoView({behavior:'smooth',block:'start'}),60);}};
+    const q=(id,fn)=>{const b=document.querySelector(id);if(b)b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn();});};
+    q('#quickPanel',()=>{if(root.KayoPanel)root.KayoPanel.setHidden(!root.KayoPanel.isHidden(),true);});
+    q('#quickBackground',()=>openPanelTo('bgSection'));
+    q('#quickOpen',()=>{const f=document.querySelector('#openFile');if(f)f.click();});
+    q('#quickStart',()=>{const o=document.querySelector('#startScreen');if(o)o.hidden=false;});
     const overlay=document.querySelector('#startScreen');if(!overlay)return;
     const params=new URLSearchParams(location.search);
     if(params.get('embed')==='1'||params.get('start')==='0'){overlay.hidden=true;return;}
@@ -65,5 +74,6 @@
       const i2=summarizeLast(localStorage.getItem('kayo3d-project'),localStorage.getItem('kayo3d-project-meta'));
       if(last)last.textContent=i2.label;if(cont)cont.disabled=!i2.available;
       overlay.hidden=false;});
-  });
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(typeof window!=='undefined'?window:globalThis);

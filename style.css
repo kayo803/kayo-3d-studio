@@ -155,3 +155,14 @@ aside button,aside input,aside label,aside summary{pointer-events:auto}
   aside{position:absolute;z-index:11}
   .panel-head{top:-1.1rem;margin-top:-1.1rem}
 }
+
+/* v1.3.4 Hintergrund-/Panel-Fix: Schnellleiste immer sichtbar und tippbar,
+   Panel darf nie hinter Hintergrund/Canvas verschwinden. */
+#quickBar{position:absolute;left:50%;transform:translateX(-50%);bottom:2.6rem;z-index:15;display:flex;gap:.4rem;max-width:calc(100% - .8rem);overflow-x:auto;padding:.35rem;background:#0b1020cc;border:1px solid #3a4c8f;border-radius:.9rem;pointer-events:auto;touch-action:pan-x;scrollbar-width:none}
+#quickBar::-webkit-scrollbar{display:none}
+#quickBar button{flex:0 0 auto;min-height:2.7rem;font-weight:750;pointer-events:auto;touch-action:manipulation}
+body:not(.panel-hidden) aside{display:block!important}
+aside{z-index:16!important}
+header{z-index:17!important}
+#panelBtn{position:sticky;left:0;z-index:18;box-shadow:.4rem 0 .8rem #0008}
+@media(max-width:600px){#quickBar{bottom:3.1rem;left:.4rem;right:.4rem;transform:none;justify-content:flex-start}#hint{bottom:.45rem}}
