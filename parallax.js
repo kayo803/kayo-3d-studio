@@ -1,25 +1,26 @@
 'use strict';
-/* Kayo 3D Studio v1.3.5 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
+/* Kayo 3D Studio v1.3.6 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
    Bilder bleiben nur lokal im Browser (IndexedDB), nichts wird hochgeladen. */
 (function(root){
-  const FACTORS=[10,24,44]; // Hinten bewegt sich wenig, Vorne am stärksten
+  const FACTORS=[24,56,104]; // Hinten langsam, Mitte mittel, Vorne deutlich schnell
+  const BASE_SCALE=[1.22,1.38,1.58]; // größer, damit keine Ränder sichtbar werden
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function calcOffsets(yaw,pitch,strength,pan,zoom){
-    const s=clamp(Number(strength)||0,0,1);
+    const s=clamp(Number(strength)||0,0,2);
     const x=-Math.sin(Number(yaw)||0), y=((Number(pitch)||0)-0.35);
     const px=clamp(Number(pan&&pan.x)||0,-1,1), py=clamp(Number(pan&&pan.y)||0,-1,1);
     const z=clamp(Number(zoom)||0,-1,1);
-    return FACTORS.map((f,i)=>({x:(x*f+px*f*1.6)*s,y:(y*f*0.55+py*f*0.9)*s,
-      scale:1+z*(0.05+i*0.07)*Math.max(s,0.35)}));
+    return FACTORS.map((f,i)=>({x:clamp((x*f+px*f*1.7)*s,-f*1.6,f*1.6),y:clamp((y*f*0.8+py*f*1.15)*s,-f*1.1,f*1.1),
+      scale:Math.max(BASE_SCALE[i]*0.94,BASE_SCALE[i]+z*(0.10+i*0.13)*Math.max(s,0.4))}));
   }
   function gestureState(state,dx,dy,zoomDelta){
     const st=state||{pan:{x:0,y:0},zoom:0};
-    st.pan.x=clamp(st.pan.x+(Number(dx)||0)/260,-1,1);
-    st.pan.y=clamp(st.pan.y+(Number(dy)||0)/340,-1,1);
+    st.pan.x=clamp(st.pan.x+(Number(dx)||0)/130,-1,1);
+    st.pan.y=clamp(st.pan.y+(Number(dy)||0)/170,-1,1);
     st.zoom=clamp(st.zoom+(Number(zoomDelta)||0),-1,1);
     return st;
   }
-  const api={calcOffsets,gestureState,FACTORS};
+  const api={calcOffsets,gestureState,FACTORS,BASE_SCALE};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.KayoParallax=api;
   if(typeof document==='undefined')return;
@@ -27,11 +28,11 @@
   const $=s=>document.querySelector(s);
   const keys=['back','mid','front'];
   const labels={back:'Hinten',mid:'Mitte',front:'Vorne'};
-  let enabled=true,strength=0.5;
+  let enabled=true,strength=1;
   try{enabled=localStorage.getItem('kayo3d-bg-on')!=='0';
-      const v=parseFloat(localStorage.getItem('kayo3d-bg-strength'));
-      if(isFinite(v))strength=Math.max(0,Math.min(1,v));}catch(_){}
-  const cur=FACTORS.map(()=>({x:0,y:0,scale:1}));
+      const v=parseFloat(localStorage.getItem('kayo3d-bg-strength2'));
+      if(isFinite(v))strength=Math.max(0,Math.min(2,v));}catch(_){}
+  const cur=FACTORS.map((f,i)=>({x:0,y:0,scale:BASE_SCALE[i]}));
   const gesture={pan:{x:0,y:0},zoom:0};
   let lastYaw=0.6,lastPitch=0.35,raf=0;
   const urls={};
@@ -75,9 +76,9 @@
     const target=calcOffsets(lastYaw,lastPitch,strength,gesture.pan,gesture.zoom);
     let moving=false;
     keys.forEach((key,i)=>{
-      cur[i].x+=(target[i].x-cur[i].x)*0.16;
-      cur[i].y+=(target[i].y-cur[i].y)*0.16;
-      cur[i].scale+=(target[i].scale-cur[i].scale)*0.16;
+      cur[i].x+=(target[i].x-cur[i].x)*0.38;
+      cur[i].y+=(target[i].y-cur[i].y)*0.38;
+      cur[i].scale+=(target[i].scale-cur[i].scale)*0.38;
       if(Math.abs(target[i].x-cur[i].x)>0.05||Math.abs(target[i].y-cur[i].y)>0.05||
          Math.abs(target[i].scale-cur[i].scale)>0.001)moving=true;
       const el=$('#bgLayer-'+key);
@@ -113,6 +114,6 @@
       note(enabled?'3D-Hintergrund an. Ziehen oder 2 Finger bewegen die Ebenen.':'3D-Hintergrund aus.');if(enabled)kick();});
     const r=$('#bgStrength');
     if(r)r.addEventListener('input',()=>{strength=(parseFloat(r.value)||0)/100;syncUi();
-      try{localStorage.setItem('kayo3d-bg-strength',String(strength));}catch(_){}kick();});
+      try{localStorage.setItem('kayo3d-bg-strength2',String(strength));}catch(_){}kick();});
   });
 })(typeof window!=='undefined'?window:globalThis);

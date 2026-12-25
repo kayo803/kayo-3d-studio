@@ -114,7 +114,7 @@ input[type=text]{width:100%;padding:.65rem;font-size:1rem;border-radius:8px;bord
 /* v1.3.2 3D-Hintergrund Test: Ebenen hinter transparentem WebGL-Canvas */
 #viewWrap{overflow:hidden;background:#0b1020}
 #bgLayers{position:absolute;inset:0;overflow:hidden;z-index:0}
-.bg-layer{position:absolute;inset:-5% -7%;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:transform;pointer-events:none}
+.bg-layer{position:absolute;inset:-16% -22%;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:transform;pointer-events:none}
 #bgLayer-back{background-image:radial-gradient(circle at 72% 24%,#c4b5fd 0 9%,#7c6cf0 10% 15%,transparent 16%),radial-gradient(120% 90% at 50% 0%,#67e8f9 0%,#38bdf8 28%,#6366f1 58%,#1e1b4b 100%)}
 #bgLayer-mid{background-image:radial-gradient(70% 34% at 18% 108%,#0f766e 0 58%,transparent 59%),radial-gradient(75% 38% at 82% 110%,#115e59 0 58%,transparent 59%),linear-gradient(to top,#134e4a 0 12%,transparent 30%)}
 #bgLayer-front{background-image:radial-gradient(34% 24% at 4% 106%,#052e16 0 62%,transparent 63%),radial-gradient(34% 24% at 96% 106%,#052e16 0 62%,transparent 63%),linear-gradient(to top,#020617 0 7%,#14532d 8%,transparent 15%)}
@@ -167,7 +167,7 @@ header{z-index:17!important}
 #panelBtn{position:sticky;left:0;z-index:18;box-shadow:.4rem 0 .8rem #0008}
 @media(max-width:600px){#quickBar{bottom:3.1rem;left:.4rem;right:.4rem;transform:none;justify-content:flex-start}#hint{bottom:.45rem}}
 
-/* v1.3.5 Schnellleisten-Touch-Fix: fest am Bildschirm, über Canvas/Hintergrund,
+/* v1.3.6 Schnellleisten-Touch-Fix: fest am Bildschirm, über Canvas/Hintergrund,
    unter Startbildschirm. Kein Overlay darf Taps abfangen. */
 #quickBar{position:fixed!important;left:.4rem!important;right:.4rem!important;transform:none!important;bottom:calc(.55rem + env(safe-area-inset-bottom))!important;z-index:40!important;justify-content:space-between;overflow:visible;pointer-events:auto!important}
 #quickBar button{flex:1 1 0;min-width:0;min-height:3.1rem;padding:.5rem .25rem;font-size:.92rem;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

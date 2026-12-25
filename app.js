@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.3.5';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.6';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -105,7 +105,7 @@ vec4 texel=useTex>.5?texture2D(tex,UV):vec4(1.);vec3 base=texel.rgb*col.rgb;floa
 vec3 c=base*(.28+.75*dif)+spec*mix(vec3(.25),base,metal)*(.35+.65*(1.-rough));
 c+=emis+sel*vec3(.10,.08,0.);gl_FragColor=vec4(c,alpha);}`;
 function shader(t,s){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);return h;}
-/* v1.3.5: Ohne WebGL darf app.js nicht abstürzen – UI/Schnellleiste bleiben bedienbar. */
+/* v1.3.6: Ohne WebGL darf app.js nicht abstürzen – UI/Schnellleiste bleiben bedienbar. */
 const prog=gl?gl.createProgram():null;
 if(gl){gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);}
 const U={};if(gl)for(const n of['mvp','model','col','cam','metal','rough','sel','emis','tex','useTex','alphaCut'])U[n]=gl.getUniformLocation(prog,n);
@@ -186,8 +186,8 @@ cv.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;
     const dx=e.clientX-prev[0],dy=e.clientY-prev[1];
     let zoomDelta=0;
     if(lastPinch&&d>0){cam.dist=Math.max(2,Math.min(20,cam.dist*lastPinch/d));
-      zoomDelta=Math.max(-.08,Math.min(.08,Math.log(d/lastPinch)*1.6));}
-    if(window.KayoParallax)KayoParallax.gesture(dx*.5,dy*.5,zoomDelta);
+      zoomDelta=Math.max(-.14,Math.min(.14,Math.log(d/lastPinch)*2.4));}
+    if(window.KayoParallax)KayoParallax.gesture(dx,dy,zoomDelta);
     lastPinch=d;moved+=9;}});
 const endPointer=e=>{if(pointers.size===1&&moved<6)pick(e);
   pointers.delete(e.pointerId);if(pointers.size<2)lastPinch=0;};
