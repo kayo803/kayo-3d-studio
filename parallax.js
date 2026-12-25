@@ -1,5 +1,5 @@
 'use strict';
-/* Kayo 3D Studio v1.3.6 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
+/* Kayo 3D Studio v1.3.7 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
    Bilder bleiben nur lokal im Browser (IndexedDB), nichts wird hochgeladen. */
 (function(root){
   const FACTORS=[24,56,104]; // Hinten langsam, Mitte mittel, Vorne deutlich schnell
@@ -9,15 +9,20 @@
     const s=clamp(Number(strength)||0,0,2);
     const x=-Math.sin(Number(yaw)||0), y=((Number(pitch)||0)-0.35);
     const px=clamp(Number(pan&&pan.x)||0,-1,1), py=clamp(Number(pan&&pan.y)||0,-1,1);
-    const z=clamp(Number(zoom)||0,-1,1);
-    return FACTORS.map((f,i)=>({x:clamp((x*f+px*f*1.7)*s,-f*1.6,f*1.6),y:clamp((y*f*0.8+py*f*1.15)*s,-f*1.1,f*1.1),
-      scale:Math.max(BASE_SCALE[i]*0.94,BASE_SCALE[i]+z*(0.10+i*0.13)*Math.max(s,0.4))}));
+    const z=clamp(Number(zoom)||0,-2,1); // -2 = ganzes Bild, 0 = normal, 1 = nah
+    const damp=z<0?Math.max(0.12,1+z*0.44):1; // rausgezoomt: weniger Versatz, Bild bleibt drin
+    return FACTORS.map((f,i)=>{
+      const factor=z>=0?1+z*(0.08+i*0.05):1+z*0.30; // -2 -> 0.40
+      return {x:clamp((x*f+px*f*1.7)*s*damp,-f*1.6,f*1.6),
+        y:clamp((y*f*0.8+py*f*1.15)*s*damp,-f*1.1,f*1.1),
+        scale:BASE_SCALE[i]*factor};
+    });
   }
   function gestureState(state,dx,dy,zoomDelta){
     const st=state||{pan:{x:0,y:0},zoom:0};
     st.pan.x=clamp(st.pan.x+(Number(dx)||0)/130,-1,1);
     st.pan.y=clamp(st.pan.y+(Number(dy)||0)/170,-1,1);
-    st.zoom=clamp(st.zoom+(Number(zoomDelta)||0),-1,1);
+    st.zoom=clamp(st.zoom+(Number(zoomDelta)||0),-2,1);
     return st;
   }
   const api={calcOffsets,gestureState,FACTORS,BASE_SCALE};
@@ -70,7 +75,10 @@
     const t=$('#bgToggle');if(t)t.checked=enabled;
     const r=$('#bgStrength');if(r)r.value=Math.round(strength*100);
     const o=$('#bgStrengthOut');if(o)o.textContent=Math.round(strength*100)+' %';
+    document.body.classList.toggle('bg-fit',gesture.zoom<=-1.4);
+    const zo=$('#bgZoomOut');if(zo)zo.textContent=zoomPercent()+' %';
   }
+  function zoomPercent(){const z=gesture.zoom;return Math.round((z>=0?1+z*0.12:1+z*0.30)*100);}
   function render(){
     raf=0;if(!enabled)return;
     const target=calcOffsets(lastYaw,lastPitch,strength,gesture.pan,gesture.zoom);
@@ -88,7 +96,12 @@
   }
   function kick(){if(enabled&&!raf&&root.requestAnimationFrame)raf=root.requestAnimationFrame(render);else render();}
   api.update=function(yaw,pitch){lastYaw=Number(yaw)||0;lastPitch=Number(pitch)||0;kick();};
-  api.gesture=function(dx,dy,zoomDelta){gestureState(gesture,dx,dy,zoomDelta);kick();return gesture;};
+  api.gesture=function(dx,dy,zoomDelta){gestureState(gesture,dx,dy,zoomDelta);syncUi();kick();return gesture;};
+  api.zoomBy=function(d){gestureState(gesture,0,0,Number(d)||0);syncUi();kick();
+    note(gesture.zoom<=-1.4?'Ganzes Bild sichtbar.':('Hintergrund-Zoom '+zoomPercent()+' %.'));return gesture.zoom;};
+  api.fit=function(){gesture.zoom=-2;gesture.pan.x=0;gesture.pan.y=0;syncUi();kick();
+    note('Ganzes Bild sichtbar.');return gesture.zoom;};
+  api.zoomReset=function(){gesture.zoom=0;syncUi();kick();return gesture.zoom;};
   api.state=function(){return {pan:{x:gesture.pan.x,y:gesture.pan.y},zoom:gesture.zoom,cur:cur.map(o=>({x:o.x,y:o.y,scale:o.scale}))};};
 
   document.addEventListener('DOMContentLoaded',()=>{
@@ -112,6 +125,16 @@
     if(t)t.addEventListener('change',()=>{enabled=t.checked;syncUi();
       try{localStorage.setItem('kayo3d-bg-on',enabled?'1':'0');}catch(_){}
       note(enabled?'3D-Hintergrund an. Ziehen oder 2 Finger bewegen die Ebenen.':'3D-Hintergrund aus.');if(enabled)kick();});
+    document.querySelectorAll('[data-bgzoom]').forEach(btn=>{
+      let lastZoomTap=0; // pro Button: Touch+Click nicht doppelt, andere Buttons sofort
+      const go=e=>{const now=Date.now();if(now-lastZoomTap<350)return;lastZoomTap=now;
+        if(e){e.preventDefault();e.stopPropagation();}
+        const k=btn.getAttribute('data-bgzoom');
+        if(k==='out')api.zoomBy(-0.4);else if(k==='in')api.zoomBy(0.4);
+        else if(k==='fit')api.fit();else if(k==='reset')api.zoomReset();};
+      btn.addEventListener('touchend',go,{passive:false});
+      btn.addEventListener('click',go);
+    });
     const r=$('#bgStrength');
     if(r)r.addEventListener('input',()=>{strength=(parseFloat(r.value)||0)/100;syncUi();
       try{localStorage.setItem('kayo3d-bg-strength2',String(strength));}catch(_){}kick();});

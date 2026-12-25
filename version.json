@@ -1,1 +1,1 @@
-{"app": "Kayo 3D Studio", "version": "1.3.6", "build": "parallax-strong", "date": "2026-12-25", "news": ["3D-Hintergrund bewegt sich jetzt deutlich stärker: hinten langsam, Mitte mittel, vorne schnell", "Stärke-Regler bis 200 %, Standard stärker, keine weißen Ränder"]}
+{"app": "Kayo 3D Studio", "version": "1.3.7", "build": "bg-zoom-out", "date": "2026-12-25", "news": ["Hintergrund: Zurück-Zoomen mit 2 Fingern, Buttons − / + und Ganzes Bild", "Layer-Parallax bleibt, Schnellleiste und Panel unverändert"]}
