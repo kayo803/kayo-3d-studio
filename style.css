@@ -166,3 +166,13 @@ aside{z-index:16!important}
 header{z-index:17!important}
 #panelBtn{position:sticky;left:0;z-index:18;box-shadow:.4rem 0 .8rem #0008}
 @media(max-width:600px){#quickBar{bottom:3.1rem;left:.4rem;right:.4rem;transform:none;justify-content:flex-start}#hint{bottom:.45rem}}
+
+/* v1.3.5 Schnellleisten-Touch-Fix: fest am Bildschirm, über Canvas/Hintergrund,
+   unter Startbildschirm. Kein Overlay darf Taps abfangen. */
+#quickBar{position:fixed!important;left:.4rem!important;right:.4rem!important;transform:none!important;bottom:calc(.55rem + env(safe-area-inset-bottom))!important;z-index:40!important;justify-content:space-between;overflow:visible;pointer-events:auto!important}
+#quickBar button{flex:1 1 0;min-width:0;min-height:3.1rem;padding:.5rem .25rem;font-size:.92rem;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#quickBar button.tapped,#quickBar button:active{background:#14532d!important;border-color:#22c55e!important;transform:scale(.97)}
+aside{z-index:30!important}header{z-index:35!important}#startScreen{z-index:60!important}
+#hint{bottom:4.6rem!important}
+#openFile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media(max-width:600px){#quickBar{bottom:calc(.55rem + env(safe-area-inset-bottom))!important}#hint{bottom:4.6rem!important}}

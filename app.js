@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.3.4';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.5';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -105,10 +105,11 @@ vec4 texel=useTex>.5?texture2D(tex,UV):vec4(1.);vec3 base=texel.rgb*col.rgb;floa
 vec3 c=base*(.28+.75*dif)+spec*mix(vec3(.25),base,metal)*(.35+.65*(1.-rough));
 c+=emis+sel*vec3(.10,.08,0.);gl_FragColor=vec4(c,alpha);}`;
 function shader(t,s){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);return h;}
-const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));
-gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
-const U={};for(const n of['mvp','model','col','cam','metal','rough','sel','emis','tex','useTex','alphaCut'])U[n]=gl.getUniformLocation(prog,n);
-const aP=gl.getAttribLocation(prog,'p'),aN=gl.getAttribLocation(prog,'n'),aUV=gl.getAttribLocation(prog,'uv');
+/* v1.3.5: Ohne WebGL darf app.js nicht abstürzen – UI/Schnellleiste bleiben bedienbar. */
+const prog=gl?gl.createProgram():null;
+if(gl){gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);}
+const U={};if(gl)for(const n of['mvp','model','col','cam','metal','rough','sel','emis','tex','useTex','alphaCut'])U[n]=gl.getUniformLocation(prog,n);
+const aP=gl?gl.getAttribLocation(prog,'p'):0,aN=gl?gl.getAttribLocation(prog,'n'):0,aUV=gl?gl.getAttribLocation(prog,'uv'):0;
 function buf(data,target){const b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
 function ensureBuffers(o){if(o.bufs)return;o.bufs={p:buf(o.g.pos,gl.ARRAY_BUFFER),
   n:buf(o.g.nor,gl.ARRAY_BUFFER),uv:buf(o.g.uv||new Float32Array(o.g.pos.length/3*2),gl.ARRAY_BUFFER),

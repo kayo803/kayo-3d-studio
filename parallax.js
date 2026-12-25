@@ -1,5 +1,5 @@
 'use strict';
-/* Kayo 3D Studio v1.3.4 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
+/* Kayo 3D Studio v1.3.5 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
    Bilder bleiben nur lokal im Browser (IndexedDB), nichts wird hochgeladen. */
 (function(root){
   const FACTORS=[10,24,44]; // Hinten bewegt sich wenig, Vorne am stärksten
