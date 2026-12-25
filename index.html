@@ -8,13 +8,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="style.css?v=1.3.7">
+<link rel="stylesheet" href="style.css?v=1.3.8">
 </head>
-<body>
+<body class="bg-mode">
 <header>
   <strong>🧊 Kayo 3D Studio</strong><span class="badge">PWA · lokal</span>
   <button id="panelBtn" title="Panel ein-/ausklappen" aria-expanded="true">☰ Panel</button><span class="sp"></span>
-  <button id="installBtn" hidden>📲 Installieren</button><button id="fullscreenBtn" title="Vollbild an/aus">⛶ Vollbild</button><button id="updateBtn" title="Neue Version prüfen und installieren">🔄 Update</button><span class="badge" id="versionBadge">v1.3.7</span><button id="fontMinusBtn" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><span class="badge" id="fontScaleBadge" title="Schriftgröße">110 %</span><button id="fontPlusBtn" title="Schrift größer" aria-label="Schrift größer">A+</button>
+  <button id="installBtn" hidden>📲 Installieren</button><button id="fullscreenBtn" title="Vollbild an/aus">⛶ Vollbild</button><button id="updateBtn" title="Neue Version prüfen und installieren">🔄 Update</button><span class="badge" id="versionBadge">v1.3.8</span><button id="fontMinusBtn" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><span class="badge" id="fontScaleBadge" title="Schriftgröße">110 %</span><button id="fontPlusBtn" title="Schrift größer" aria-label="Schrift größer">A+</button>
   <button id="startBtn" title="Startbildschirm">🏠 Start</button><button id="saveBtn">💾 Projekt</button>
   <label class="btn">📂 Öffnen<input id="openFile" type="file" accept=".glb,.obj,.stl,.json,model/gltf-binary" aria-label="Modell öffnen"></label>
   <button id="undoBtn">↩ Rückgängig</button><button id="redoBtn">↪ Wiederholen</button><button id="exportGlbBtn">⬇ GLB (PBR)</button><button id="exportBtn">⬇ OBJ</button>
@@ -97,7 +97,7 @@
   </div>
 </div>
 <script>
-/* v1.3.7 Kritischer Schnellleisten-Handler direkt in index.html:
+/* v1.3.8 Kritischer Schnellleisten-Handler direkt in index.html:
    funktioniert auch, wenn eine externe JS-Datei alt im Cache liegt oder
    app.js (WebGL) fehlschlägt. Delegation + Touch-Fallback, kein Doppel-Toggle. */
 (function(){
@@ -111,13 +111,13 @@
   function act(kind,btn){
     var now=Date.now();if(last[kind]&&now-last[kind]<350)return;last[kind]=now;
     if(btn){btn.classList.add('tapped');setTimeout(function(){btn.classList.remove('tapped');},300);}
-    if(kind==='start'){var o=document.getElementById('startScreen');if(o)o.hidden=false;status('Start: Was möchtest du machen?');}
-    else if(kind==='open'){status('Dateiauswahl wird geöffnet…');var f=document.getElementById('openFile');if(f)f.click();}
+    if(kind==='start'){document.body.classList.remove('bg-mode');var o=document.getElementById('startScreen');if(o)o.hidden=false;status('Start: Was möchtest du machen?');}
+    else if(kind==='open'){document.body.classList.remove('bg-mode');status('Dateiauswahl wird geöffnet…');var f=document.getElementById('openFile');if(f)f.click();}
     else if(kind==='panel'){var hidden=!document.body.classList.contains('panel-hidden');setPanel(hidden);status(hidden?'Panel geschlossen.':'Panel geöffnet.');}
-    else if(kind==='background'){setPanel(false);var h=document.getElementById('bgSection');
+    else if(kind==='background'){document.body.classList.add('bg-mode');setPanel(false);var h=document.getElementById('bgSection');
       if(h){h.classList.remove('closed');var n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display='';n=n.nextElementSibling;}
         setTimeout(function(){try{h.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){h.scrollIntoView();}},60);}
-      status('Hintergrund: 3 Bilder im Panel wählen.');}
+      status('Hintergrund-Modus: 3 Bilder wählen, ziehen oder zoomen.');}
   }
   function handler(e){var b=e.target&&e.target.closest?e.target.closest('[data-quick]'):null;if(!b)return;
     e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();act(b.getAttribute('data-quick'),b);}
@@ -126,9 +126,9 @@
   window.KayoQuick={act:act,setPanel:setPanel};
 })();
 </script>
-<script src="parallax.js?v=1.3.7"></script>
-<script src="generator.js?v=1.3.7"></script>
-<script src="app.js?v=1.3.7"></script>
-<script src="start.js?v=1.3.7"></script>
+<script src="parallax.js?v=1.3.8"></script>
+<script src="generator.js?v=1.3.8"></script>
+<script src="app.js?v=1.3.8"></script>
+<script src="start.js?v=1.3.8"></script>
 </body>
 </html>
