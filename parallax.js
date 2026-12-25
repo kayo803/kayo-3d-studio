@@ -1,5 +1,5 @@
 'use strict';
-/* Kayo 3D Studio v1.3.9 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
+/* Kayo 3D Studio v1.4.0 – 3D-Hintergrund Test (Parallax mit 3 Bildern).
    Bilder bleiben nur lokal im Browser (IndexedDB), nichts wird hochgeladen. */
 (function(root){
   const FACTORS=[24,56,104]; // Hinten langsam, Mitte mittel, Vorne deutlich schnell
@@ -39,9 +39,15 @@
   try{enabled=localStorage.getItem('kayo3d-bg-on')!=='0';bird=localStorage.getItem('kayo3d-bg-bird')!=='0';try{const fx=JSON.parse(localStorage.getItem('kayo3d-bg-effects')||'null');if(fx&&typeof fx==='object')effects=fx;}catch(_){}
       const v=parseFloat(localStorage.getItem('kayo3d-bg-strength2'));
       if(isFinite(v))strength=Math.max(0,Math.min(2,v));}catch(_){}
+  let savedAuto=false;
+  try{const cfg=JSON.parse(localStorage.getItem('kayo3d-bg-settings')||'null');
+    if(cfg&&typeof cfg==='object'){if(typeof cfg.enabled==='boolean')enabled=cfg.enabled;if(typeof cfg.bird==='boolean')bird=cfg.bird;
+      if(cfg.effects&&typeof cfg.effects==='object')effects=cfg.effects;
+      if(isFinite(cfg.strength))strength=Math.max(0,Math.min(2,cfg.strength));savedAuto=!!cfg.auto;
+      var savedGesture=cfg.gesture||null;var savedPhase=Number(cfg.autoPhase)||0;}}catch(_){}
   const cur=FACTORS.map((f,i)=>({x:0,y:0,scale:BASE_SCALE[i]}));
-  const gesture={pan:{x:0,y:0},zoom:0};
-  let lastYaw=0.6,lastPitch=0.35,raf=0,auto=false,autoRaf=0,autoPhase=0,autoLast=0;
+  const gesture={pan:{x:clamp(Number(savedGesture&&savedGesture.pan&&savedGesture.pan.x)||0,-1,1),y:clamp(Number(savedGesture&&savedGesture.pan&&savedGesture.pan.y)||0,-1,1)},zoom:clamp(Number(savedGesture&&savedGesture.zoom)||0,-2,1)};
+  let lastYaw=0.6,lastPitch=0.35,raf=0,auto=false,autoRaf=0,autoPhase=(typeof savedPhase!=='undefined'?savedPhase:0),autoLast=0;
   const urls={};
 
   /* IndexedDB: Bilder lokal speichern, damit sie nach Neustart da sind */
@@ -61,6 +67,13 @@
     tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
 
   function note(t){const el=$('#bgState');if(el)el.textContent=t;}
+  let saveTimer=0;
+  function saveSettings(now){const write=()=>{saveTimer=0;try{localStorage.setItem('kayo3d-bg-settings',JSON.stringify({enabled,bird,effects,strength,auto,autoPhase,gesture:{pan:{x:gesture.pan.x,y:gesture.pan.y},zoom:gesture.zoom},savedAt:Date.now()}));
+      localStorage.setItem('kayo3d-bg-on',enabled?'1':'0');localStorage.setItem('kayo3d-bg-bird',bird?'1':'0');
+      localStorage.setItem('kayo3d-bg-effects',JSON.stringify(effects));localStorage.setItem('kayo3d-bg-strength2',String(strength));
+      const el=$('#bgSaved');if(el)el.textContent='✓ Automatisch gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}catch(_){const el=$('#bgSaved');if(el)el.textContent='⚠ Auto-Speichern ging nicht';}};
+    if(now){if(saveTimer)clearTimeout(saveTimer);write();}else{if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(write,250);}}
+  api.saveSettings=function(){saveSettings(true);return true;};
   function applyLayer(key,blob,name){
     const layer=$('#bgLayer-'+key),img=$('#bgThumb-'+key),rm=$('#bgRemove-'+key),nm=$('#bgName-'+key);
     if(urls[key])URL.revokeObjectURL(urls[key]);
@@ -103,25 +116,28 @@
   }
   function kick(){if(enabled&&!raf&&root.requestAnimationFrame)raf=root.requestAnimationFrame(render);else render();}
   api.update=function(yaw,pitch){lastYaw=Number(yaw)||0;lastPitch=Number(pitch)||0;kick();};
-  api.gesture=function(dx,dy,zoomDelta){if(auto&&(dx||dy))api.setAuto(false);gestureState(gesture,dx,dy,zoomDelta);syncUi();kick();return gesture;};
-  api.zoomBy=function(d){gestureState(gesture,0,0,Number(d)||0);syncUi();kick();
+  api.gesture=function(dx,dy,zoomDelta){if(auto&&(dx||dy))api.setAuto(false);gestureState(gesture,dx,dy,zoomDelta);syncUi();saveSettings();kick();return gesture;};
+  api.zoomBy=function(d){gestureState(gesture,0,0,Number(d)||0);syncUi();saveSettings();kick();
     note(gesture.zoom<=-1.4?'Ganzes Bild sichtbar.':('Hintergrund-Zoom '+zoomPercent()+' %.'));return gesture.zoom;};
-  api.fit=function(){gesture.zoom=-2;gesture.pan.x=0;gesture.pan.y=0;syncUi();kick();
+  api.fit=function(){gesture.zoom=-2;gesture.pan.x=0;gesture.pan.y=0;syncUi();saveSettings();kick();
     note('Ganzes Bild sichtbar.');return gesture.zoom;};
-  api.zoomReset=function(){gesture.zoom=0;syncUi();kick();return gesture.zoom;};
+  api.zoomReset=function(){gesture.zoom=0;syncUi();saveSettings();kick();return gesture.zoom;};
   api.state=function(){return {pan:{x:gesture.pan.x,y:gesture.pan.y},zoom:gesture.zoom,bird,auto,effects:Object.assign({},effects),cur:cur.map(o=>({x:o.x,y:o.y,scale:o.scale}))};};
-  api.setBird=function(on){bird=!!on;syncUi();try{localStorage.setItem('kayo3d-bg-bird',bird?'1':'0');}catch(_){}note(bird?'Vogel fliegt vorbei.':'Vogel aus.');return bird;};
-  api.setEffect=function(name,on){if(EFFECTS.indexOf(name)<0)return false;effects[name]=on===undefined?!effects[name]:!!on;if(name==='birds'&&effects[name]&&!bird)api.setBird(true);syncUi();try{localStorage.setItem('kayo3d-bg-effects',JSON.stringify(effects));}catch(_){}note('Effekt '+(effects[name]?'an: ':'aus: ')+name+'.');return effects[name];};
+  api.setBird=function(on){bird=!!on;syncUi();try{localStorage.setItem('kayo3d-bg-bird',bird?'1':'0');}catch(_){}saveSettings();note(bird?'Vogel fliegt vorbei.':'Vogel aus.');return bird;};
+  api.setEffect=function(name,on){if(EFFECTS.indexOf(name)<0)return false;effects[name]=on===undefined?!effects[name]:!!on;if(name==='birds'&&effects[name]&&!bird)api.setBird(true);syncUi();try{localStorage.setItem('kayo3d-bg-effects',JSON.stringify(effects));}catch(_){}saveSettings();note('Effekt '+(effects[name]?'an: ':'aus: ')+name+'.');return effects[name];};
   function autoStep(ts){if(!auto){autoRaf=0;return;}const dt=autoLast?Math.min(50,ts-autoLast):16;autoLast=ts;autoPhase+=dt*0.00016;
     gesture.pan.x=Math.sin(autoPhase)*0.72;gesture.pan.y=Math.cos(autoPhase*0.7)*0.22;lastYaw=0.6+Math.sin(autoPhase)*0.55;lastPitch=0.35+Math.cos(autoPhase*0.7)*0.08;kick();
     if(root.requestAnimationFrame)autoRaf=root.requestAnimationFrame(autoStep);}
-  api.setAuto=function(on){auto=on===undefined?!auto:!!on;autoLast=0;syncUi();
+  api.setAuto=function(on){auto=on===undefined?!auto:!!on;autoLast=0;syncUi();saveSettings();
     if(auto){note('Auto-Bewegung läuft. Pause stoppt sie.');if(!autoRaf&&root.requestAnimationFrame)autoRaf=root.requestAnimationFrame(autoStep);else if(!root.requestAnimationFrame)autoStep(16);}
     else{note('Auto-Bewegung pausiert.');if(autoRaf&&root.cancelAnimationFrame)root.cancelAnimationFrame(autoRaf);autoRaf=0;}
     return auto;};
 
   document.addEventListener('DOMContentLoaded',()=>{
-    syncUi();
+    syncUi();saveSettings(true);
+    if(savedAuto&&enabled){api.setAuto(true);note('Einstellungen automatisch geladen. Auto-Bewegung läuft.');}
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSettings(true);});
+    root.addEventListener&&root.addEventListener('beforeunload',()=>saveSettings(true));
     (function buildEffects(){const make=(sel,n,fn)=>{const box=$(sel);if(!box||box.children.length)return;for(let i=0;i<n;i++){const el=document.createElement('i');fn(el,i);box.appendChild(el);}};
       const rnd=(a,b)=>a+((Math.sin(a*127.1+b*311.7)*43758.5453)%1+1)%1*(b-a);
       make('.fx-rain',36,(el,i)=>{el.style.left=(i*2.8+rnd(i,1)*2)+'%';el.style.animationDelay=(-rnd(i,2)*0.9)+'s';el.style.opacity=0.45+rnd(i,3)*0.5;});
@@ -138,18 +154,18 @@
         if(!/^image\/(png|jpeg|webp)$/.test(f.type)){note('Bitte PNG, JPG oder WebP wählen.');return;}
         applyLayer(key,f,f.name);
         try{await idbSet(key,{blob:f,name:f.name});
-          note(labels[key]+' gespeichert (nur auf diesem Gerät). Ziehen oder 2 Finger: Ebenen bewegen sich unterschiedlich.');
+          saveSettings(true);note(labels[key]+' automatisch gespeichert (nur auf diesem Gerät).');
         }catch(_){note(labels[key]+' gesetzt, aber lokales Speichern ging nicht – nach Neustart bitte neu auswählen.');}
       });
       if(rm)rm.addEventListener('click',async()=>{
         applyLayer(key,null);try{await idbDel(key);}catch(_){}
-        note(labels[key]+' entfernt, Test-Farbverlauf wieder da.');});
+        saveSettings(true);note(labels[key]+' entfernt, Test-Farbverlauf wieder da.');});
       idbGet(key).then(v=>{if(v&&v.blob)applyLayer(key,v.blob,v.name);}).catch(()=>{});
     });
     const t=$('#bgToggle');
     if(t)t.addEventListener('change',()=>{enabled=t.checked;syncUi();
       try{localStorage.setItem('kayo3d-bg-on',enabled?'1':'0');}catch(_){}
-      note(enabled?'3D-Hintergrund an. Ziehen oder 2 Finger bewegen die Ebenen.':'3D-Hintergrund aus.');if(enabled)kick();});
+      saveSettings();note(enabled?'3D-Hintergrund an. Ziehen oder 2 Finger bewegen die Ebenen.':'3D-Hintergrund aus.');if(enabled)kick();});
     const bt=$('#bgBirdToggle');
     if(bt)bt.addEventListener('change',()=>api.setBird(bt.checked));
     document.querySelectorAll('[data-bgzoom]').forEach(btn=>{
@@ -164,6 +180,6 @@
     });
     const r=$('#bgStrength');
     if(r)r.addEventListener('input',()=>{strength=(parseFloat(r.value)||0)/100;syncUi();
-      try{localStorage.setItem('kayo3d-bg-strength2',String(strength));}catch(_){}kick();});
+      saveSettings();kick();});
   });
 })(typeof window!=='undefined'?window:globalThis);

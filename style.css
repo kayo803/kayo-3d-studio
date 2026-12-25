@@ -177,7 +177,7 @@ aside{z-index:30!important}header{z-index:35!important}#startScreen{z-index:60!i
 #openFile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 @media(max-width:600px){#quickBar{bottom:calc(.55rem + env(safe-area-inset-bottom))!important}#hint{bottom:4.6rem!important}}
 
-/* v1.3.9 Hintergrund Zurück-Zoomen: Ganzes Bild + Zoom-Buttons */
+/* v1.4.0 Hintergrund Zurück-Zoomen: Ganzes Bild + Zoom-Buttons */
 body.bg-fit .bg-layer{background-size:contain!important}
 #bgZoomBar{position:fixed;right:.4rem;bottom:calc(4.35rem + env(safe-area-inset-bottom));z-index:39;display:flex;gap:.35rem;padding:.35rem;background:#0b1020cc;border:1px solid #3a4c8f;border-radius:.9rem;pointer-events:auto}
 #bgZoomBar button{min-height:2.7rem;min-width:2.7rem;font-weight:800;pointer-events:auto;touch-action:manipulation}
@@ -185,7 +185,7 @@ body.bg-fit .bg-layer{background-size:contain!important}
 .bg-zoom-row{align-items:center}
 body.bg-off #bgZoomBar{display:none}
 
-/* v1.3.9 Vogel-Layer zwischen Mitte und Vorne, blockiert nie Touch */
+/* v1.4.0 Vogel-Layer zwischen Mitte und Vorne, blockiert nie Touch */
 #bgBird{position:absolute;left:0;top:16%;width:clamp(4.2rem,12vw,7rem);z-index:1;pointer-events:none!important;opacity:.94;filter:drop-shadow(0 .35rem .45rem #0007);animation:bgBirdFly 14s linear infinite;will-change:transform}
 #bgBird svg{display:block;width:100%;height:auto;overflow:visible;animation:bgBirdBob 1.5s ease-in-out infinite;transform-origin:50% 50%}
 .bird-body{fill:#123047}.bird-tail{fill:#0b2438}.bird-wing{fill:#1d6f8f}.bird-wing-back{fill:#155e75;transform-origin:58px 40px;animation:bgWingBack .42s ease-in-out infinite alternate}.bird-wing-front{fill:#38bdf8;transform-origin:61px 45px;animation:bgWingFront .42s ease-in-out infinite alternate}.bird-eye{fill:#e0f2fe}
@@ -196,7 +196,7 @@ body.bg-off #bgZoomBar{display:none}
 body:not(.bg-mode) #bgBird,body.bg-off #bgBird,body.bg-bird-off #bgBird{display:none!important}
 @media (prefers-reduced-motion:reduce){#bgBird,#bgBird svg,.bird-wing{animation-duration:28s}}
 
-/* v1.3.9 Hintergrund-Effekte: sparsam, schaltbar, nie Touch blockieren */
+/* v1.4.0 Hintergrund-Effekte: sparsam, schaltbar, nie Touch blockieren */
 .bg-effects-row button{opacity:.72}.bg-effects-row button.active{opacity:1;background:#14532d;border-color:#22c55e;font-weight:800}
 #bgEffects{position:absolute;inset:0;overflow:hidden;pointer-events:none!important}
 #bgEffects .fx{position:absolute;inset:0;display:none;pointer-events:none!important}
@@ -228,3 +228,5 @@ body.bg-mode:not(.bg-off):not(.bg-bird-off).fx-birds-on .bg-bird-extra{display:b
 @media (prefers-reduced-motion:reduce){#bgEffects .fx *,#bgEffects .fx span,.bg-bird-extra{animation-duration:30s!important}}
 
 #bgAutoBtn.active,#bgZoomBar button.active{background:#14532d;border-color:#22c55e;font-weight:800}
+
+#bgSaved{color:#86efac;font-weight:750}

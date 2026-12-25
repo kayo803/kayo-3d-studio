@@ -1,5 +1,5 @@
 'use strict';
-/* Kayo 3D Studio v1.3.9 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
+/* Kayo 3D Studio v1.4.0 – Startbildschirm: Weiter / Neu / Öffnen / Generator / Hintergrund */
 (function(root){
   function summarizeLast(savedText,metaText){
     try{
@@ -51,7 +51,7 @@
       const h=id&&document.getElementById(id);if(h){h.classList.remove('closed');
         let n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display='';n=n.nextElementSibling;}
         setTimeout(()=>h.scrollIntoView({behavior:'smooth',block:'start'}),60);}};
-    /* Schnellleiste: Inline-Handler in index.html (v1.3.9), hier keine Doppel-Bindung. */
+    /* Schnellleiste: Inline-Handler in index.html (v1.4.0), hier keine Doppel-Bindung. */
     const overlay=document.querySelector('#startScreen');if(!overlay)return;
     const params=new URLSearchParams(location.search);
     if(params.get('embed')==='1'||params.get('start')==='0'){overlay.hidden=true;return;}
