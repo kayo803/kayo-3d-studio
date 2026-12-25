@@ -177,10 +177,54 @@ aside{z-index:30!important}header{z-index:35!important}#startScreen{z-index:60!i
 #openFile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 @media(max-width:600px){#quickBar{bottom:calc(.55rem + env(safe-area-inset-bottom))!important}#hint{bottom:4.6rem!important}}
 
-/* v1.3.8 Hintergrund Zurück-Zoomen: Ganzes Bild + Zoom-Buttons */
+/* v1.3.9 Hintergrund Zurück-Zoomen: Ganzes Bild + Zoom-Buttons */
 body.bg-fit .bg-layer{background-size:contain!important}
 #bgZoomBar{position:fixed;right:.4rem;bottom:calc(4.35rem + env(safe-area-inset-bottom));z-index:39;display:flex;gap:.35rem;padding:.35rem;background:#0b1020cc;border:1px solid #3a4c8f;border-radius:.9rem;pointer-events:auto}
 #bgZoomBar button{min-height:2.7rem;min-width:2.7rem;font-weight:800;pointer-events:auto;touch-action:manipulation}
 #bgZoomBar button:active{background:#14532d;border-color:#22c55e}
 .bg-zoom-row{align-items:center}
 body.bg-off #bgZoomBar{display:none}
+
+/* v1.3.9 Vogel-Layer zwischen Mitte und Vorne, blockiert nie Touch */
+#bgBird{position:absolute;left:0;top:16%;width:clamp(4.2rem,12vw,7rem);z-index:1;pointer-events:none!important;opacity:.94;filter:drop-shadow(0 .35rem .45rem #0007);animation:bgBirdFly 14s linear infinite;will-change:transform}
+#bgBird svg{display:block;width:100%;height:auto;overflow:visible;animation:bgBirdBob 1.5s ease-in-out infinite;transform-origin:50% 50%}
+.bird-body{fill:#123047}.bird-tail{fill:#0b2438}.bird-wing{fill:#1d6f8f}.bird-wing-back{fill:#155e75;transform-origin:58px 40px;animation:bgWingBack .42s ease-in-out infinite alternate}.bird-wing-front{fill:#38bdf8;transform-origin:61px 45px;animation:bgWingFront .42s ease-in-out infinite alternate}.bird-eye{fill:#e0f2fe}
+@keyframes bgBirdFly{0%{transform:translate3d(-8rem,1.2rem,0)}18%{transform:translate3d(18vw,-.7rem,0)}38%{transform:translate3d(42vw,.9rem,0)}58%{transform:translate3d(64vw,-1rem,0)}78%{transform:translate3d(86vw,.6rem,0)}100%{transform:translate3d(calc(100vw + 8rem),-1.4rem,0)}}
+@keyframes bgBirdBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-.55rem) rotate(3deg)}}
+@keyframes bgWingFront{from{transform:rotate(18deg)}to{transform:rotate(-34deg)}}
+@keyframes bgWingBack{from{transform:rotate(-14deg)}to{transform:rotate(26deg)}}
+body:not(.bg-mode) #bgBird,body.bg-off #bgBird,body.bg-bird-off #bgBird{display:none!important}
+@media (prefers-reduced-motion:reduce){#bgBird,#bgBird svg,.bird-wing{animation-duration:28s}}
+
+/* v1.3.9 Hintergrund-Effekte: sparsam, schaltbar, nie Touch blockieren */
+.bg-effects-row button{opacity:.72}.bg-effects-row button.active{opacity:1;background:#14532d;border-color:#22c55e;font-weight:800}
+#bgEffects{position:absolute;inset:0;overflow:hidden;pointer-events:none!important}
+#bgEffects .fx{position:absolute;inset:0;display:none;pointer-events:none!important}
+body.bg-mode:not(.bg-off).fx-clouds-on .fx-clouds,body.bg-mode:not(.bg-off).fx-rain-on .fx-rain,body.bg-mode:not(.bg-off).fx-snow-on .fx-snow,body.bg-mode:not(.bg-off).fx-leaves-on .fx-leaves,body.bg-mode:not(.bg-off).fx-stars-on .fx-stars,body.bg-mode:not(.bg-off).fx-fog-on .fx-fog,body.bg-mode:not(.bg-off).fx-water-on .fx-water,body.bg-mode:not(.bg-off).fx-night-on .fx-night{display:block}
+.fx-night{background:linear-gradient(rgba(2,6,23,.58),rgba(15,23,42,.42));transition:opacity .6s}
+.fx-moon{position:absolute;right:12%;top:9%;width:3.2rem;height:3.2rem;border-radius:50%;background:#fef9c3;box-shadow:0 0 2rem #fde68aaa}
+.fx-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 7px #bae6fd;animation:fxTwinkle 1.8s ease-in-out infinite alternate}
+@keyframes fxTwinkle{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.35)}}
+.fx-clouds span{position:absolute;top:7%;width:11rem;height:3rem;border-radius:99px;background:#ffffffc9;filter:blur(2px);box-shadow:3rem .5rem 0 #ffffffb8,-3rem .7rem 0 #ffffffa8;animation:fxCloud 34s linear infinite}
+.fx-clouds span:nth-child(2){top:18%;transform:scale(.7);animation-duration:46s;animation-delay:-18s}.fx-clouds span:nth-child(3){top:3%;transform:scale(1.25);animation-duration:55s;animation-delay:-35s}.fx-clouds span:nth-child(4){top:27%;transform:scale(.5);animation-duration:40s;animation-delay:-8s}
+@keyframes fxCloud{from{left:-16rem}to{left:110%}}
+.fx-fog span{position:absolute;left:-30%;width:160%;height:22%;bottom:8%;border-radius:50%;background:radial-gradient(ellipse,#ffffffb8,transparent 68%);filter:blur(14px);animation:fxFog 11s ease-in-out infinite alternate}
+.fx-fog span:nth-child(2){bottom:24%;opacity:.65;animation-duration:15s;animation-direction:alternate-reverse}
+@keyframes fxFog{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.fx-water{background:linear-gradient(to top,rgba(8,145,178,.34),transparent 24%)}
+.fx-water i{position:absolute;bottom:3%;width:1.5rem;height:2px;border-radius:99px;background:#e0f2fe;box-shadow:0 0 8px #67e8f9;animation:fxSparkle 1.4s ease-in-out infinite alternate}
+@keyframes fxSparkle{from{opacity:.15;transform:translateX(-.4rem) scaleX(.55)}to{opacity:.95;transform:translateX(.4rem) scaleX(1.15)}}
+.fx-rain i{position:absolute;top:-12%;width:2px;height:3.2rem;border-radius:99px;background:linear-gradient(transparent,#bae6fddd);transform:rotate(12deg);animation:fxRain .75s linear infinite}
+@keyframes fxRain{to{transform:translate(-3rem,115vh) rotate(12deg)}}
+.fx-snow i{position:absolute;top:-4%;border-radius:50%;background:#fff;box-shadow:0 0 6px #e0f2fe;animation:fxSnow linear infinite}
+@keyframes fxSnow{to{transform:translate(3.5rem,112vh)}}
+.fx-leaves i{position:absolute;top:-6%;width:.85rem;height:.55rem;border-radius:90% 0 90% 0;background:#d97706;animation:fxLeaf linear infinite}
+.fx-leaves i:nth-child(3n){background:#65a30d}.fx-leaves i:nth-child(3n+1){background:#b45309}
+@keyframes fxLeaf{0%{transform:translate(0,-5vh) rotate(0)}50%{transform:translate(4rem,52vh) rotate(260deg)}100%{transform:translate(-1rem,112vh) rotate(560deg)}}
+.bg-bird-extra{position:absolute;left:0;z-index:1;pointer-events:none!important;display:none;filter:drop-shadow(0 .3rem .4rem #0007);animation:bgBirdFly 17s linear infinite;will-change:transform}
+.bg-bird-extra svg{display:block;width:100%;height:auto;overflow:visible;animation:bgBirdBob 1.4s ease-in-out infinite}
+.bird-extra-1{top:25%;width:clamp(3rem,8vw,4.8rem);animation-delay:-6s}.bird-extra-2{top:9%;width:clamp(2.4rem,6.5vw,3.8rem);animation-duration:20s;animation-delay:-13s;opacity:.85}
+body.bg-mode:not(.bg-off):not(.bg-bird-off).fx-birds-on .bg-bird-extra{display:block}
+@media (prefers-reduced-motion:reduce){#bgEffects .fx *,#bgEffects .fx span,.bg-bird-extra{animation-duration:30s!important}}
+
+#bgAutoBtn.active,#bgZoomBar button.active{background:#14532d;border-color:#22c55e;font-weight:800}

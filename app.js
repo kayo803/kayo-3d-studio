@@ -3,7 +3,7 @@
    GPU-Server wird nur nach ausdrücklichem Klick für KI kontaktiert. */
 const $=s=>document.querySelector(s);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
-const APP_VERSION='1.3.8';let swReg=null,updateReloading=false;
+const APP_VERSION='1.3.9';let swReg=null,updateReloading=false;
 function setUpdateBtn(t,dis){const b=document.querySelector('#updateBtn');if(b){b.textContent=t;b.disabled=!!dis;}}
 async function checkUpdate(manual){
   if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')){
@@ -105,7 +105,7 @@ vec4 texel=useTex>.5?texture2D(tex,UV):vec4(1.);vec3 base=texel.rgb*col.rgb;floa
 vec3 c=base*(.28+.75*dif)+spec*mix(vec3(.25),base,metal)*(.35+.65*(1.-rough));
 c+=emis+sel*vec3(.10,.08,0.);gl_FragColor=vec4(c,alpha);}`;
 function shader(t,s){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);return h;}
-/* v1.3.8: Ohne WebGL darf app.js nicht abstürzen – UI/Schnellleiste bleiben bedienbar. */
+/* v1.3.9: Ohne WebGL darf app.js nicht abstürzen – UI/Schnellleiste bleiben bedienbar. */
 const prog=gl?gl.createProgram():null;
 if(gl){gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);}
 const U={};if(gl)for(const n of['mvp','model','col','cam','metal','rough','sel','emis','tex','useTex','alphaCut'])U[n]=gl.getUniformLocation(prog,n);
@@ -647,7 +647,7 @@ window.KayoStudio={
   newScene(){startDone=true;document.body.classList.remove('bg-mode');objects=[];sel=-1;refresh();status('Neue leere Szene. Panel öffnen oder Datei öffnen. Ziehen/2 Finger bewegen den Hintergrund.');},
   openFile(){startDone=true;document.body.classList.remove('bg-mode');$('#openFile').click();},
   showGenerator(){startDone=true;document.body.classList.remove('bg-mode');showSection('genSection');status('Generator: Bild auswählen und Server-URL eintragen.');},
-  showBackground(){startDone=true;document.body.classList.add('bg-mode');showSection('bgSection');if(window.KayoPanel)KayoPanel.setHidden(false,true);status('Hintergrund-Modus: 3 Bilder wählen, ziehen oder zoomen.');}
+  showBackground(){startDone=true;document.body.classList.add('bg-mode');showSection('bgSection');if(window.KayoPanel)KayoPanel.setHidden(false,true);status('Hintergrund-Modus: Auto-Bewegung läuft. Pause unten rechts oder im Panel.');if(window.KayoParallax&&KayoParallax.setAuto)KayoParallax.setAuto(true);}
 };
 draw();
 

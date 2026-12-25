@@ -8,20 +8,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="style.css?v=1.3.8">
+<link rel="stylesheet" href="style.css?v=1.3.9">
 </head>
 <body class="bg-mode">
 <header>
   <strong>🧊 Kayo 3D Studio</strong><span class="badge">PWA · lokal</span>
   <button id="panelBtn" title="Panel ein-/ausklappen" aria-expanded="true">☰ Panel</button><span class="sp"></span>
-  <button id="installBtn" hidden>📲 Installieren</button><button id="fullscreenBtn" title="Vollbild an/aus">⛶ Vollbild</button><button id="updateBtn" title="Neue Version prüfen und installieren">🔄 Update</button><span class="badge" id="versionBadge">v1.3.8</span><button id="fontMinusBtn" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><span class="badge" id="fontScaleBadge" title="Schriftgröße">110 %</span><button id="fontPlusBtn" title="Schrift größer" aria-label="Schrift größer">A+</button>
+  <button id="installBtn" hidden>📲 Installieren</button><button id="fullscreenBtn" title="Vollbild an/aus">⛶ Vollbild</button><button id="updateBtn" title="Neue Version prüfen und installieren">🔄 Update</button><span class="badge" id="versionBadge">v1.3.9</span><button id="fontMinusBtn" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><span class="badge" id="fontScaleBadge" title="Schriftgröße">110 %</span><button id="fontPlusBtn" title="Schrift größer" aria-label="Schrift größer">A+</button>
   <button id="startBtn" title="Startbildschirm">🏠 Start</button><button id="saveBtn">💾 Projekt</button>
   <label class="btn">📂 Öffnen<input id="openFile" type="file" accept=".glb,.obj,.stl,.json,model/gltf-binary" aria-label="Modell öffnen"></label>
   <button id="undoBtn">↩ Rückgängig</button><button id="redoBtn">↪ Wiederholen</button><button id="exportGlbBtn">⬇ GLB (PBR)</button><button id="exportBtn">⬇ OBJ</button>
 </header>
 <main>
   <section id="viewWrap">
-    <div id="bgLayers" aria-hidden="true"><div class="bg-layer" id="bgLayer-back"></div><div class="bg-layer" id="bgLayer-mid"></div><div class="bg-layer" id="bgLayer-front"></div></div>
+    <div id="bgLayers" aria-hidden="true"><div class="bg-layer" id="bgLayer-back"></div><div class="bg-layer" id="bgLayer-mid"></div><div id="bgBird" aria-hidden="true"><svg viewBox="0 0 120 70" role="img" aria-label="Fliegender Vogel"><path class="bird-wing bird-wing-back" d="M58 38 Q35 5 8 12 Q34 24 48 43 Z"/><path class="bird-tail" d="M28 42 L5 34 L14 47 L4 55 L31 52 Z"/><path class="bird-body" d="M24 45 Q48 28 78 34 Q96 37 104 31 L116 36 L103 43 Q96 55 72 57 Q42 59 24 45 Z"/><path class="bird-wing bird-wing-front" d="M58 43 Q48 8 76 2 Q72 30 66 47 Z"/><circle class="bird-eye" cx="98" cy="38" r="2.6"/></svg></div><div class="bg-bird-extra bird-extra-1" aria-hidden="true"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="bird-wing bird-wing-back" d="M58 38 Q35 5 8 12 Q34 24 48 43 Z"/><path class="bird-tail" d="M28 42 L5 34 L14 47 L4 55 L31 52 Z"/><path class="bird-body" d="M24 45 Q48 28 78 34 Q96 37 104 31 L116 36 L103 43 Q96 55 72 57 Q42 59 24 45 Z"/><path class="bird-wing bird-wing-front" d="M58 43 Q48 8 76 2 Q72 30 66 47 Z"/><circle class="bird-eye" cx="98" cy="38" r="2.6"/></svg></div><div class="bg-bird-extra bird-extra-2" aria-hidden="true"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="bird-wing bird-wing-back" d="M58 38 Q35 5 8 12 Q34 24 48 43 Z"/><path class="bird-tail" d="M28 42 L5 34 L14 47 L4 55 L31 52 Z"/><path class="bird-body" d="M24 45 Q48 28 78 34 Q96 37 104 31 L116 36 L103 43 Q96 55 72 57 Q42 59 24 45 Z"/><path class="bird-wing bird-wing-front" d="M58 43 Q48 8 76 2 Q72 30 66 47 Z"/><circle class="bird-eye" cx="98" cy="38" r="2.6"/></svg></div><div class="bg-layer" id="bgLayer-front"></div><div id="bgEffects" aria-hidden="true"><div class="fx fx-night"><span class="fx-moon"></span></div><div class="fx fx-stars"></div><div class="fx fx-clouds"><span></span><span></span><span></span><span></span></div><div class="fx fx-fog"><span></span><span></span></div><div class="fx fx-water"></div><div class="fx fx-rain"></div><div class="fx fx-snow"></div><div class="fx fx-leaves"></div></div></div>
     <canvas id="gl"></canvas>
     <div id="hint">Ziehen: drehen · 2 Finger / Rad: Zoom · Objekt antippen: auswählen</div>
     <div id="status" role="status"></div>
@@ -49,6 +49,21 @@
     <h2 id="bgSection">🌌 3D-Hintergrund Test</h2>
     <p class="small">3 Bilder hinter dem Modell: Hinten, Mitte, Vorne (PNG/JPG/WebP, Mitte/Vorne am besten transparent). Beim Drehen bewegen sich die Ebenen unterschiedlich stark. Bilder bleiben nur auf diesem Gerät.</p>
     <label><input id="bgToggle" type="checkbox" checked> 3D-Hintergrund an</label>
+    <label><input id="bgBirdToggle" type="checkbox" checked> 🐦 Vogel vorbeifliegen</label>
+    <div class="row"><button type="button" id="bgAutoBtn" data-bgauto aria-pressed="false">▶ Start Auto-Bewegung</button></div>
+    <p class="small">Start: Hintergrund bewegt sich langsam von alleine. Pause stoppt sie.</p>
+    <p class="small"><strong>Effekte</strong> (einzeln an/aus, Auswahl bleibt gespeichert):</p>
+    <div class="row bg-effects-row" role="group" aria-label="Hintergrund-Effekte">
+      <button type="button" data-bgeffect="clouds" aria-pressed="true">☁ Wolken</button>
+      <button type="button" data-bgeffect="rain" aria-pressed="false">🌧 Regen</button>
+      <button type="button" data-bgeffect="snow" aria-pressed="false">❄ Schnee</button>
+      <button type="button" data-bgeffect="leaves" aria-pressed="false">🍂 Blätter</button>
+      <button type="button" data-bgeffect="stars" aria-pressed="false">⭐ Sterne</button>
+      <button type="button" data-bgeffect="fog" aria-pressed="false">🌫 Nebel</button>
+      <button type="button" data-bgeffect="water" aria-pressed="false">💧 Wasser-Glitzern</button>
+      <button type="button" data-bgeffect="night" aria-pressed="false">🌙 Tag/Nacht</button>
+      <button type="button" data-bgeffect="birds" aria-pressed="false">🐦🐦 Mehrere Vögel</button>
+    </div>
     <div class="slider"><span>Stärke</span><input id="bgStrength" type="range" min="0" max="200" step="5" value="100"><output id="bgStrengthOut">100 %</output></div>
     <div class="row bg-zoom-row"><span class="small">Zoom <output id="bgZoomOut">100 %</output></span><button type="button" data-bgzoom="out" aria-label="Hintergrund zurück zoomen">− Raus</button><button type="button" data-bgzoom="in" aria-label="Hintergrund näher zoomen">+ Rein</button><button type="button" data-bgzoom="fit">🖼 Ganzes Bild</button><button type="button" data-bgzoom="reset">Normal</button></div>
     <p class="small">Zurück-Zoomen: 2 Finger zusammenziehen oder − Raus, bis das ganze Bild sichtbar ist.</p>
@@ -75,7 +90,7 @@
     <button id="sendArtwork">An Artwork senden</button>
   </aside>
 </main>
-    <div id="bgZoomBar" aria-label="Hintergrund Zoom"><button type="button" data-bgzoom="out" aria-label="Zurück zoomen">−</button><button type="button" data-bgzoom="fit">Ganzes Bild</button><button type="button" data-bgzoom="in" aria-label="Näher zoomen">+</button></div>
+    <div id="bgZoomBar" aria-label="Hintergrund Zoom"><button type="button" data-bgauto aria-label="Auto-Bewegung Start oder Pause" aria-pressed="false">▶</button><button type="button" data-bgzoom="out" aria-label="Zurück zoomen">−</button><button type="button" data-bgzoom="fit">Ganzes Bild</button><button type="button" data-bgzoom="in" aria-label="Näher zoomen">+</button></div>
     <nav id="quickBar" aria-label="Schnellzugriff">
       <button id="quickStart" data-quick="start" type="button">🏠 Start</button>
       <button id="quickOpen" data-quick="open" type="button">📂 Modell öffnen</button>
@@ -97,7 +112,7 @@
   </div>
 </div>
 <script>
-/* v1.3.8 Kritischer Schnellleisten-Handler direkt in index.html:
+/* v1.3.9 Kritischer Schnellleisten-Handler direkt in index.html:
    funktioniert auch, wenn eine externe JS-Datei alt im Cache liegt oder
    app.js (WebGL) fehlschlägt. Delegation + Touch-Fallback, kein Doppel-Toggle. */
 (function(){
@@ -117,7 +132,7 @@
     else if(kind==='background'){document.body.classList.add('bg-mode');setPanel(false);var h=document.getElementById('bgSection');
       if(h){h.classList.remove('closed');var n=h.nextElementSibling;while(n&&n.tagName!=='H2'){n.style.display='';n=n.nextElementSibling;}
         setTimeout(function(){try{h.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){h.scrollIntoView();}},60);}
-      status('Hintergrund-Modus: 3 Bilder wählen, ziehen oder zoomen.');}
+      status('Hintergrund-Modus: Auto-Bewegung läuft. Pause unten rechts oder im Panel.');if(window.KayoParallax&&KayoParallax.setAuto)KayoParallax.setAuto(true);}
   }
   function handler(e){var b=e.target&&e.target.closest?e.target.closest('[data-quick]'):null;if(!b)return;
     e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();act(b.getAttribute('data-quick'),b);}
@@ -126,9 +141,9 @@
   window.KayoQuick={act:act,setPanel:setPanel};
 })();
 </script>
-<script src="parallax.js?v=1.3.8"></script>
-<script src="generator.js?v=1.3.8"></script>
-<script src="app.js?v=1.3.8"></script>
-<script src="start.js?v=1.3.8"></script>
+<script src="parallax.js?v=1.3.9"></script>
+<script src="generator.js?v=1.3.9"></script>
+<script src="app.js?v=1.3.9"></script>
+<script src="start.js?v=1.3.9"></script>
 </body>
 </html>
